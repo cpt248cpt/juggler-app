@@ -143,6 +143,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
   }
 
   .stats-grid {
@@ -415,6 +416,54 @@
     color: #fde047;
     margin-top: 4px;
     line-height: 1.35;
+  }
+
+  .est-setting-box {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(12, 10, 22, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .est-setting-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .est-setting-badge {
+    font-size: 13px;
+    font-weight: 900;
+    color: #facc15;
+  }
+
+  .est-mini-bars {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  .est-mini-col {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 5px 3px;
+    text-align: center;
+  }
+
+  .est-mini-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .est-mini-pct {
+    font-size: 11px;
+    font-weight: 900;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
 
   .key-row { display: flex; gap: 6px; margin-bottom: 6px; }
@@ -753,7 +802,7 @@
   <section id="tab-ai" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>🤖 AI画像読み取り（スランプグラフ差枚推定強化）</span>
+        <span>🤖 AI画像読み取り（数値＋グラフ差枚）</span>
         <span id="apiStatusBadge" class="badge-warn">未設定</span>
       </div>
 
@@ -780,7 +829,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>🎯 空き台データ入力＆後ヅモ判定</span>
+        <span>🎯 空き台データ入力＆推定設定</span>
         <span id="aiDetectedMachine">-</span>
       </div>
 
@@ -808,6 +857,15 @@
           <input type="number" id="in-diff" placeholder="例: +850 や -400" inputmode="numeric">
           <div id="diffSourceNote" class="field-note hidden"></div>
         </div>
+      </div>
+
+      <!-- Estimated Setting Display -->
+      <div class="est-setting-box" id="estSettingBox">
+        <div class="est-setting-top">
+          <span style="font-size:11px; font-weight:800; color:var(--muted);">🧭 推定設定（データ＋状況）</span>
+          <span class="est-setting-badge" id="aiEstSettingText">累計G入力待ち</span>
+        </div>
+        <div class="est-mini-bars" id="aiEstBars"></div>
       </div>
 
       <button type="button" class="primary-btn" id="judgeBtn">⚡ 後ヅモ判定を実行</button>
@@ -1070,10 +1128,10 @@ function doUndo() {
   renderAll();
 }
 
-function computeBayes() {
+function computeBayesFromCounts(games, counts) {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
-  const G = Math.max(1, state.games);
+  const G = Math.max(1, games);
   const logScores = [];
 
   for (let s = 0; s < 6; s++) {
@@ -1087,7 +1145,7 @@ function computeBayes() {
       ["cherry", m.cherry[s]]
     ];
     for (const [k, p] of items) {
-      const c = state[k] || 0;
+      const c = counts[k] || 0;
       const rate = Math.min(0.45, Math.max(1e-5, p));
       lp += c * Math.log(rate) + Math.max(0, G - c) * Math.log(1 - rate);
     }
@@ -1103,6 +1161,94 @@ function computeBayes() {
     if (probs[i] > probs[bestIdx]) bestIdx = i;
   }
   return { probs, bestSetting: bestIdx + 1 };
+}
+
+function computeBayes() {
+  return computeBayesFromCounts(state.games, state);
+}
+
+// Estimate setting from vacant machine inputs (totalG, big, reg, diff)
+function computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff) {
+  const m = MACHINES[state.machine];
+  const ph = PHASES[state.phase];
+  if (!totalG || totalG <= 0) {
+    return { probs: [...ph.weights], bestSetting: 1, label: "累計G入力待ち", isReady: false };
+  }
+
+  // Approximate split of BIG & REG into solo/dup (65% solo / 35% dup)
+  const soloBig = big * 0.65;
+  const dupBig = big * 0.35;
+  const soloReg = reg * 0.65;
+  const dupReg = reg * 0.35;
+
+  // Approximate grape count from diff & bonuses if available
+  let estGrape = 0;
+  if (hasDiff && totalG >= 300) {
+    const netOut = big * 252 + reg * 96 + diff;
+    const grapeMedals = Math.max(0, (netOut - totalG * 1.45) * 0.42);
+    estGrape = Math.max(0, grapeMedals / 8);
+  }
+
+  const logScores = [];
+  for (let s = 0; s < 6; s++) {
+    let lp = Math.log(Math.max(1e-6, ph.weights[s]));
+    const items = [
+      [soloBig, m.soloBig[s]],
+      [dupBig, m.dupBig[s]],
+      [soloReg, m.soloReg[s]],
+      [dupReg, m.dupReg[s]]
+    ];
+    if (estGrape > 0) {
+      items.push([estGrape, m.grape[s]]);
+    }
+    for (const [c, p] of items) {
+      const rate = Math.min(0.45, Math.max(1e-5, p));
+      lp += c * Math.log(rate) + Math.max(0, totalG - c) * Math.log(1 - rate);
+    }
+    logScores.push(lp);
+  }
+
+  const maxL = Math.max(...logScores);
+  const exps = logScores.map(x => Math.exp(x - maxL));
+  const sumE = exps.reduce((a, b) => a + b, 0);
+  const probs = exps.map(x => x / sumE);
+  let bestIdx = 0;
+  for (let i = 1; i < 6; i++) {
+    if (probs[i] > probs[bestIdx]) bestIdx = i;
+  }
+
+  const topProb = (probs[bestIdx] * 100).toFixed(0);
+  const label = `最尤: 設定${bestIdx + 1}（${topProb}%）`;
+  return { probs, bestSetting: bestIdx + 1, label, isReady: true };
+}
+
+function renderAiSettingEstimate() {
+  const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
+  const big = Math.max(0, Number(document.getElementById("in-big").value) || 0);
+  const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
+  const diffRaw = document.getElementById("in-diff").value.trim();
+  const hasDiff = diffRaw !== "" && !Number.isNaN(Number(diffRaw));
+  const diff = hasDiff ? Number(diffRaw) : 0;
+
+  const est = computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff);
+  const txtEl = document.getElementById("aiEstSettingText");
+  const barsEl = document.getElementById("aiEstBars");
+
+  txtEl.textContent = est.label;
+  txtEl.style.color = est.isReady
+    ? (est.bestSetting >= 5 ? "#34d399" : est.bestSetting >= 3 ? "#facc15" : "#fb7185")
+    : "#94a3b8";
+
+  barsEl.innerHTML = est.probs.map((p, idx) => {
+    const pct = (p * 100).toFixed(0);
+    const isTop = est.isReady && (idx + 1 === est.bestSetting);
+    return `
+      <div class="est-mini-col" style="${isTop ? 'border:1px solid #facc15; background:rgba(250,204,21,0.12);' : ''}">
+        <div class="est-mini-lbl">設${idx + 1}</div>
+        <div class="est-mini-pct" style="${isTop ? 'color:#fde047;' : ''}">${pct}%</div>
+      </div>
+    `;
+  }).join("");
 }
 
 function fmtRate(count, games) {
@@ -1179,6 +1325,7 @@ function renderAll() {
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
   renderBayesTab(probs, bestSetting, m);
+  renderAiSettingEstimate();
   syncHapticInputs();
 }
 
@@ -1469,6 +1616,11 @@ function highlightField(boxId, inputId, val) {
   }
 }
 
+["in-totalG", "in-currG", "in-big", "in-reg", "in-diff"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", renderAiSettingEstimate);
+});
+
 async function handleImageFile(file) {
   if (!file) return;
   const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim().replace(/\s+/g, "");
@@ -1515,10 +1667,12 @@ async function handleImageFile(file) {
       state.machine = mKey;
       saveState();
       renderAll();
+    } else {
+      renderAiSettingEstimate();
     }
 
     statusEl.style.color = "#34d399";
-    statusEl.textContent = `読取成功（モデル: ${used}）。黄枠の数値・差枚を確認して判定を押せ。`;
+    statusEl.textContent = `読取成功（モデル: ${used}）。推定設定を確認して判定を押せ。`;
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
@@ -1544,6 +1698,8 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   const bonus = big + reg;
   const comb = bonus > 0 && totalG > 0 ? (totalG / bonus).toFixed(1) : "-";
   const regRate = reg > 0 && totalG > 0 ? (totalG / reg).toFixed(1) : "-";
+  const est = computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff);
+  const pctList = est.probs.map((p, i) => `設${i + 1}:${(p * 100).toFixed(0)}%`).join(" ");
 
   let estGrape = null;
   let estGrapeRate = "-";
@@ -1582,6 +1738,7 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
 
   const lines = [
     `・機種／状況: ${m.name} ／ ${ph.label}`,
+    `・推定設定: <b>${est.label}</b>（${pctList}）`,
     `・累計: ${totalG}G（現在 ${currG}G）／ BIG ${big}・REG ${reg}`,
     `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
     hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
