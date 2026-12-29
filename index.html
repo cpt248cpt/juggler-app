@@ -909,18 +909,47 @@
     margin-top: 6px;
   }
 
+  .img-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .img-action-grid.single {
+    grid-template-columns: 1fr;
+  }
+
+  .save-img-btn {
+    width: 100%;
+    border: 1px solid rgba(56, 189, 248, 0.85);
+    border-radius: 11px;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #e0f2fe;
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.24));
+    text-align: center;
+    cursor: pointer;
+    display: block;
+  }
+
+  .save-img-btn:active {
+    transform: scale(0.97);
+    filter: brightness(1.2);
+  }
+
   .retry-face {
     width: 100%;
     border: 1px solid #facc15;
     border-radius: 11px;
-    padding: 9px 10px;
+    padding: 10px 8px;
     font-size: 12px;
     font-weight: 900;
     color: #fef08a;
     background: rgba(250, 204, 21, 0.14);
     text-align: center;
     display: block;
-    margin-top: 8px;
   }
 
   .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -944,10 +973,22 @@
     margin-top: 8px;
     background: #050508;
     border: 1px solid rgba(255, 255, 255, 0.1);
+    -webkit-touch-callout: default;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .save-toast {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #38bdf8;
+    text-align: center;
+    min-height: 0;
   }
 
   .status-msg {
-    margin-top: 8px;
+    margin-top: 6px;
     font-size: 11px;
     font-weight: 700;
     line-height: 1.45;
@@ -1356,10 +1397,16 @@
       </div>
 
       <img id="previewImg" class="preview-img hidden" alt="プレビュー">
-      <label class="haptic-wrap haptic-live hidden" id="retryAiWrap">
-        <input type="checkbox" switch id="sw-retryAi">
-        <span class="retry-face">🔄 この画像をもう一度読み取る</span>
-      </label>
+
+      <div class="img-action-grid single hidden" id="imgActionRow">
+        <button type="button" class="save-img-btn" id="saveImgBtn">💾 iPhoneに保存</button>
+        <label class="haptic-wrap haptic-live hidden" id="retryAiWrap">
+          <input type="checkbox" switch id="sw-retryAi">
+          <span class="retry-face">🔄 もう一度読み取る</span>
+        </label>
+      </div>
+
+      <div id="saveImgToast" class="save-toast"></div>
       <div id="aiStatus" class="status-msg" style="color:var(--muted);">写真またはスクショを選ぶと自動で数値を抽出するぞ。</div>
     </div>
 
@@ -1580,7 +1627,9 @@ let state = loadState();
 let audioCtx = null;
 let directOpen = false;
 let toastTimer = null;
+let saveToastTimer = null;
 let lastImageBase64 = null;
+let lastOriginalFile = null;
 let aiBusy = false;
 
 let touchStartX = 0;
@@ -2050,7 +2099,6 @@ function computeBayes() {
   return { probs, bestSetting: bestIdx + 1, hasData: true, trackedCount: trackedKeys.length };
 }
 
-// 6号機ジャグラー標準ぶどう逆算式
 function estimateGrapeFromDiff(m, totalG, big, reg, diff) {
   if (!totalG || totalG < 300) return { count: 0, rateStr: "-" };
   const bbNet = (m.bbNet || 240) - 1.5;
@@ -2152,6 +2200,12 @@ function formatNowTimestamp() {
   const d = new Date();
   const pad = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatFileTimestamp() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
 function buildTrackedBonusParts(selfG) {
@@ -2310,6 +2364,81 @@ function showCopyToast(msg, isOk) {
   toastTimer = setTimeout(() => {
     toast.textContent = "";
   }, 3400);
+}
+
+function showSaveImgToast(msg, color = "#38bdf8") {
+  const toast = document.getElementById("saveImgToast");
+  toast.style.color = color;
+  toast.textContent = msg;
+  if (saveToastTimer) clearTimeout(saveToastTimer);
+  saveToastTimer = setTimeout(() => {
+    toast.textContent = "";
+  }, 4000);
+}
+
+function base64ToBlob(b64, mime = "image/jpeg") {
+  const bin = atob(b64);
+  const len = bin.length;
+  const arr = new Uint8Array(len);
+  for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+function updateImgActionLayout(showRetry) {
+  const row = document.getElementById("imgActionRow");
+  const retryWrap = document.getElementById("retryAiWrap");
+  if (!lastOriginalFile && !lastImageBase64) {
+    row.classList.add("hidden");
+    return;
+  }
+  row.classList.remove("hidden");
+  retryWrap.classList.toggle("hidden", !showRetry);
+  row.classList.toggle("single", !showRetry);
+}
+
+async function saveCurrentImageToPhone() {
+  if (!lastOriginalFile && !lastImageBase64) {
+    showSaveImgToast("保存する画像がないぞ", "#fb7185");
+    return;
+  }
+
+  try {
+    const ext = (lastOriginalFile && lastOriginalFile.type === "image/png") ? "png" : "jpg";
+    const mime = (lastOriginalFile && lastOriginalFile.type) ? lastOriginalFile.type : "image/jpeg";
+    const fileName = `juggler_${formatFileTimestamp()}.${ext}`;
+    const shareFile = lastOriginalFile
+      ? new File([lastOriginalFile], fileName, { type: mime })
+      : new File([base64ToBlob(lastImageBase64, "image/jpeg")], fileName, { type: "image/jpeg" });
+
+    // 1. iPhone標準の共有シート（「画像を保存」1タップでカメラロールへ）
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [shareFile] }))) {
+      await navigator.share({
+        files: [shareFile],
+        title: "ジャグラー データランプ"
+      });
+      showSaveImgToast("共有メニューを開いたぞ。「画像を保存」で写真に入る！", "#34d399");
+      beep("bonus");
+      return;
+    }
+
+    // 2. 非対応環境フォールバック（ダウンロード）
+    const url = URL.createObjectURL(shareFile);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showSaveImgToast("保存を開始したぞ（入らない場合は上の画像を長押し保存）", "#38bdf8");
+    beep("tap");
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      return;
+    }
+    showSaveImgToast("共有失敗。上のプレビュー画像を長押しして「写真に保存」してくれ", "#fbbf24");
+    beep("minus");
+  }
 }
 
 async function runCopyConsult() {
@@ -2640,6 +2769,12 @@ wireSwitch("sw-saveKey", () => {
   beep("tap");
 });
 
+// Save Image button (direct click handler required for iOS Web Share API)
+document.getElementById("saveImgBtn").addEventListener("click", () => {
+  if (shouldBlockAsScroll()) return;
+  saveCurrentImageToPhone();
+});
+
 wireSwitch("sw-retryAi", () => {
   if (lastImageBase64 && !aiBusy) {
     runAiAnalysis(lastImageBase64);
@@ -2887,11 +3022,9 @@ async function callGeminiVisionWithGraph(apiKey, base64Data, mimeType, onProgres
   const skipStatuses = new Set([400, 404, 429, 500, 502, 503, 504]);
   let lastTransientErr = "";
 
-  // 最大2周（1周目で503/429等の混雑があれば1.5秒待って混雑モデルを再試行）
   for (let round = 0; round < 2; round++) {
     const retryNextRound = [];
-    const list = round === 0 ? targetModels : [];
-    const activeList = round === 0 ? list : candidates._retryList || [];
+    const activeList = round === 0 ? targetModels : (candidates._retryList || []);
     if (!activeList.length) break;
 
     if (round === 1) {
@@ -2984,7 +3117,6 @@ async function runAiAnalysis(b64) {
   const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim().replace(/\s+/g, "");
   const statusEl = document.getElementById("aiStatus");
   const diffNoteEl = document.getElementById("diffSourceNote");
-  const retryWrap = document.getElementById("retryAiWrap");
 
   diffNoteEl.classList.add("hidden");
   diffNoteEl.textContent = "";
@@ -2992,11 +3124,12 @@ async function runAiAnalysis(b64) {
   if (!apiKey) {
     statusEl.style.color = "#fb7185";
     statusEl.textContent = "先にAPIキーを入力して保存してくれ。";
+    updateImgActionLayout(true);
     return;
   }
 
   aiBusy = true;
-  retryWrap.classList.add("hidden");
+  updateImgActionLayout(false);
   try {
     statusEl.style.color = "#fde047";
     statusEl.textContent = "数値・スランプグラフを解析中...";
@@ -3034,29 +3167,34 @@ async function runAiAnalysis(b64) {
 
     statusEl.style.color = "#34d399";
     statusEl.textContent = `読取成功（モデル: ${used}）。推定設定を確認して判定を押せ。`;
-    retryWrap.classList.remove("hidden");
+    updateImgActionLayout(true);
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
     statusEl.textContent = "読取エラー: " + (err?.message || String(err)) + "\n※一時混雑の場合は上の「もう一度読み取る」を押してくれ。";
-    retryWrap.classList.remove("hidden");
+    updateImgActionLayout(true);
     beep("minus");
   } finally {
     aiBusy = false;
   }
 }
 
-async function handleImageFile(file) {
+async function handleImageFile(file, fromCamera = false) {
   if (!file) return;
   const prevEl = document.getElementById("previewImg");
   const statusEl = document.getElementById("aiStatus");
   try {
+    lastOriginalFile = file;
     statusEl.style.color = "#fde047";
     statusEl.textContent = "画像を最適化中...";
     const b64 = await fileToResizedBase64(file);
     lastImageBase64 = b64;
     prevEl.src = "data:image/jpeg;base64," + b64;
     prevEl.classList.remove("hidden");
+    updateImgActionLayout(false);
+    if (fromCamera) {
+      showSaveImgToast("※撮影写真を残す場合は「💾 iPhoneに保存」を押してくれ", "#38bdf8");
+    }
     await runAiAnalysis(b64);
   } catch (err) {
     statusEl.style.color = "#fb7185";
@@ -3068,12 +3206,12 @@ async function handleImageFile(file) {
 document.getElementById("camInput").addEventListener("change", async (e) => {
   const f = e.target.files?.[0];
   e.target.value = "";
-  await handleImageFile(f);
+  await handleImageFile(f, true);
 });
 document.getElementById("fileInput").addEventListener("change", async (e) => {
   const f = e.target.files?.[0];
   e.target.value = "";
-  await handleImageFile(f);
+  await handleImageFile(f, false);
 });
 
 refreshApiBadge();
