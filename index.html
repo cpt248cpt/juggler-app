@@ -881,9 +881,10 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .key-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .key-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .key-input {
     flex: 1;
+    min-width: 0;
     background: rgba(12, 10, 22, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 10px;
@@ -906,6 +907,20 @@
     text-align: center;
     display: block;
     margin-top: 6px;
+  }
+
+  .retry-face {
+    width: 100%;
+    border: 1px solid #facc15;
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fef08a;
+    background: rgba(250, 204, 21, 0.14);
+    text-align: center;
+    display: block;
+    margin-top: 8px;
   }
 
   .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -1317,13 +1332,17 @@
       </div>
 
       <div class="key-row">
-        <input type="text" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
+        <input type="password" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
+        <label class="haptic-wrap haptic-live" style="width:auto;">
+          <input type="checkbox" switch id="sw-toggleKey">
+          <span class="pill-btn" id="toggleKeyBtn">👁</span>
+        </label>
         <label class="haptic-wrap haptic-live" style="width:auto;">
           <input type="checkbox" switch id="sw-saveKey">
           <span class="pill-btn active" id="saveKeyBtn">保存</span>
         </label>
       </div>
-      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。数値優先＋スランプグラフ目盛りから差枚を自動推定するぞ。</div>
+      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存・伏せ字保護。503混雑時は自動で別モデル切替＆再試行するぞ。</div>
 
       <div class="cam-grid">
         <label class="cam-btn">
@@ -1337,6 +1356,10 @@
       </div>
 
       <img id="previewImg" class="preview-img hidden" alt="プレビュー">
+      <label class="haptic-wrap haptic-live hidden" id="retryAiWrap">
+        <input type="checkbox" switch id="sw-retryAi">
+        <span class="retry-face">🔄 この画像をもう一度読み取る</span>
+      </label>
       <div id="aiStatus" class="status-msg" style="color:var(--muted);">写真またはスクショを選ぶと自動で数値を抽出するぞ。</div>
     </div>
 
@@ -1419,6 +1442,8 @@ const MACHINES = {
     theme: "#2563eb",
     theme2: "#60a5fa",
     grapeColor: "#22c55e",
+    bbNet: 240,
+    rbNet: 96,
     grape:     [1/5.90, 1/5.85, 1/5.80, 1/5.73, 1/5.66, 1/5.55],
     totalBig:  [1/273.1, 1/270.8, 1/266.4, 1/254.0, 1/240.1, 1/229.1],
     totalReg:  [1/409.6, 1/385.5, 1/336.1, 1/290.0, 1/268.6, 1/229.1],
@@ -1434,6 +1459,8 @@ const MACHINES = {
     theme: "#a855f7",
     theme2: "#d946ef",
     grapeColor: "#22c55e",
+    bbNet: 240,
+    rbNet: 96,
     grape:     [1/5.90, 1/5.85, 1/5.80, 1/5.73, 1/5.66, 1/5.55],
     totalBig:  [1/273.1, 1/270.8, 1/266.4, 1/254.0, 1/240.1, 1/229.1],
     totalReg:  [1/409.6, 1/385.5, 1/336.1, 1/290.0, 1/268.6, 1/229.1],
@@ -1449,6 +1476,8 @@ const MACHINES = {
     theme: "#ec4899",
     theme2: "#f472b6",
     grapeColor: "#22c55e",
+    bbNet: 240,
+    rbNet: 96,
     grape:     [1/6.05, 1/6.00, 1/5.95, 1/5.88, 1/5.80, 1/5.70],
     totalBig:  [1/259.0, 1/258.0, 1/257.0, 1/254.0, 1/247.3, 1/234.9],
     totalReg:  [1/354.2, 1/332.7, 1/306.2, 1/268.6, 1/247.3, 1/234.9],
@@ -1464,6 +1493,8 @@ const MACHINES = {
     theme: "#64748b",
     theme2: "#94a3b8",
     grapeColor: "#a855f7",
+    bbNet: 240,
+    rbNet: 96,
     grape:     [1/5.95, 1/5.90, 1/5.84, 1/5.76, 1/5.68, 1/5.58],
     totalBig:  [1/266.4, 1/259.0, 1/256.0, 1/249.2, 1/240.1, 1/219.9],
     totalReg:  [1/439.8, 1/407.1, 1/356.2, 1/322.8, 1/299.3, 1/262.1],
@@ -1479,6 +1510,8 @@ const MACHINES = {
     theme: "#16a34a",
     theme2: "#4ade80",
     grapeColor: "#a855f7",
+    bbNet: 240,
+    rbNet: 96,
     grape:     [1/6.00, 1/5.95, 1/5.90, 1/5.82, 1/5.74, 1/5.64],
     totalBig:  [1/273.1, 1/270.8, 1/263.2, 1/254.0, 1/239.2, 1/226.0],
     totalReg:  [1/397.2, 1/362.1, 1/332.7, 1/303.4, 1/273.1, 1/256.0],
@@ -1494,6 +1527,8 @@ const MACHINES = {
     theme: "#dc2626",
     theme2: "#f87171",
     grapeColor: "#22c55e",
+    bbNet: 252,
+    rbNet: 96,
     grape:     [1/6.15, 1/6.10, 1/6.05, 1/5.98, 1/5.90, 1/5.80],
     totalBig:  [1/273.1, 1/269.7, 1/269.7, 1/259.0, 1/259.0, 1/255.0],
     totalReg:  [1/439.8, 1/399.6, 1/331.0, 1/315.1, 1/255.0, 1/255.0],
@@ -1545,6 +1580,8 @@ let state = loadState();
 let audioCtx = null;
 let directOpen = false;
 let toastTimer = null;
+let lastImageBase64 = null;
+let aiBusy = false;
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -2013,6 +2050,24 @@ function computeBayes() {
   return { probs, bestSetting: bestIdx + 1, hasData: true, trackedCount: trackedKeys.length };
 }
 
+// 6号機ジャグラー標準ぶどう逆算式
+function estimateGrapeFromDiff(m, totalG, big, reg, diff) {
+  if (!totalG || totalG < 300) return { count: 0, rateStr: "-" };
+  const bbNet = (m.bbNet || 240) - 1.5;
+  const rbNet = (m.rbNet || 96) - 1.5;
+  const cherryAvg = m.cherry ? m.cherry[2] : (1 / 33.5);
+  const nonGrapeReturnPerG = (3.0 / 7.298) + (2.0 * cherryAvg);
+  const grapeMedals = diff - (big * bbNet + reg * rbNet) + totalG * (3.0 - nonGrapeReturnPerG);
+  if (grapeMedals <= 0) return { count: 0, rateStr: "-" };
+  const count = Math.round(grapeMedals / 8.0);
+  if (count <= 0) return { count: 0, rateStr: "-" };
+  const denom = totalG / count;
+  if (denom < 4.5 || denom > 8.5) {
+    return { count, rateStr: `1/${denom.toFixed(2)}（差枚ズレ注意）` };
+  }
+  return { count, rateStr: `1/${denom.toFixed(2)}` };
+}
+
 function computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff) {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -2021,10 +2076,11 @@ function computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff) {
   }
 
   let estGrape = 0;
-  if (hasDiff && totalG >= 300) {
-    const netOut = big * 252 + reg * 96 + diff;
-    const grapeMedals = Math.max(0, (netOut - totalG * 1.45) * 0.42);
-    estGrape = Math.max(0, grapeMedals / 8);
+  if (hasDiff && totalG >= 500) {
+    const gEst = estimateGrapeFromDiff(m, totalG, big, reg, diff);
+    if (gEst.count > 0 && (totalG / gEst.count) >= 4.8 && (totalG / gEst.count) <= 7.5) {
+      estGrape = gEst.count;
+    }
   }
 
   const logScores = [];
@@ -2567,12 +2623,27 @@ wireSwitch("sw-copy", runCopyConsult);
 wireSwitch("sw-copyEnd", runCopyReport);
 
 // AI Tab switches
+wireSwitch("sw-toggleKey", () => {
+  const isPw = apiKeyInput.type === "password";
+  apiKeyInput.type = isPw ? "text" : "password";
+  document.getElementById("toggleKeyBtn").textContent = isPw ? "🙈" : "👁";
+  beep("tap");
+});
+
 wireSwitch("sw-saveKey", () => {
   const cleaned = apiKeyInput.value.trim().replace(/\s+/g, "");
   apiKeyInput.value = cleaned;
+  apiKeyInput.type = "password";
+  document.getElementById("toggleKeyBtn").textContent = "👁";
   localStorage.setItem(API_KEY_STORAGE, cleaned);
   refreshApiBadge();
   beep("tap");
+});
+
+wireSwitch("sw-retryAi", () => {
+  if (lastImageBase64 && !aiBusy) {
+    runAiAnalysis(lastImageBase64);
+  }
 });
 
 wireSwitch("sw-judge", () => {
@@ -2592,14 +2663,9 @@ wireSwitch("sw-judge", () => {
   const est = computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff);
   const pctList = est.probs.map((p, i) => `設${i + 1}:${(p * 100).toFixed(0)}%`).join(" ");
 
-  let estGrape = null;
-  let estGrapeRate = "-";
-  if (hasDiff && totalG >= 500) {
-    const netOut = big * 252 + reg * 96 + diff;
-    const grapeMedals = Math.max(0, Math.round((netOut - totalG * 1.45) * 0.42));
-    estGrape = grapeMedals > 0 ? Math.round(grapeMedals / 8) : 0;
-    if (estGrape > 0) estGrapeRate = "1/" + (totalG / estGrape).toFixed(1);
-  }
+  const gEst = (hasDiff && totalG >= 500)
+    ? estimateGrapeFromDiff(m, totalG, big, reg, diff)
+    : { count: 0, rateStr: "-" };
 
   let score = 0;
   if (totalG >= 3000) score += 15;
@@ -2632,7 +2698,7 @@ wireSwitch("sw-judge", () => {
     `・推定設定: <b>${est.label}</b>（${pctList}）`,
     `・累計: ${totalG}G（現在 ${currG}G）／ 累計BB ${big}・累計RB ${reg}`,
     `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
-    hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
+    hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${gEst.count}回（${gEst.rateStr}）` : "・差枚未入力のためぶどう逆算スキップ",
     ph.isXPre ? "⚠️ 翌強前日フェーズのため回収・抑えめに警戒しろ" : (totalG < 3000 ? "⚠️ 試行G浅めのためサンプル不足に注意" : "・サンプル十分")
   ];
   vDet.innerHTML = lines.join("<br>");
@@ -2774,9 +2840,10 @@ async function fetchTextVisionModels(apiKey) {
     const score = s => {
       let sc = 0;
       if (s.includes("flash")) sc += 60;
-      if (s.includes("lite")) sc += 15;
-      if (s.includes("2.5")) sc += 25;
-      if (s.includes("2.0")) sc += 20;
+      if (s.includes("latest")) sc += 28;
+      if (s.includes("lite")) sc += 12;
+      if (s.includes("2.5")) sc += 18;
+      if (s.includes("2.0")) sc += 16;
       if (!s.includes("preview") && !s.includes("exp")) sc += 10;
       return -sc;
     };
@@ -2786,7 +2853,9 @@ async function fetchTextVisionModels(apiKey) {
   return usable;
 }
 
-async function callGeminiVisionWithGraph(apiKey, base64Data, mimeType) {
+const waitMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function callGeminiVisionWithGraph(apiKey, base64Data, mimeType, onProgress) {
   const prompt = [
     "パチスロ（ジャグラー系）のデータカウンター、データサイト、またはスランプグラフの画像から数値を読み取ってJSONのみで返せ。",
     "【差枚（diff）の抽出ルール】",
@@ -2813,43 +2882,75 @@ async function callGeminiVisionWithGraph(apiKey, base64Data, mimeType) {
     throw new Error("利用可能なテキスト／Visionモデルが見つからない");
   }
 
+  const targetModels = candidates.slice(0, 8);
   const logs = [];
-  for (const model of candidates.slice(0, 5)) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      const errMsg = data?.error?.message || "";
-      logs.push(`${model}->${res.status}`);
+  const skipStatuses = new Set([400, 404, 429, 500, 502, 503, 504]);
+  let lastTransientErr = "";
 
-      if (res.status === 404 || res.status === 400) {
-        continue;
-      }
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${errMsg || "応答エラー"} (${logs.join(", ")})`);
-      }
+  // 最大2周（1周目で503/429等の混雑があれば1.5秒待って混雑モデルを再試行）
+  for (let round = 0; round < 2; round++) {
+    const retryNextRound = [];
+    const list = round === 0 ? targetModels : [];
+    const activeList = round === 0 ? list : candidates._retryList || [];
+    if (!activeList.length) break;
 
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        throw new Error(`JSON抽出失敗: ${rawText.slice(0, 100)}`);
+    if (round === 1) {
+      if (onProgress) onProgress("サーバー混雑中（503）。1.5秒待って自動リトライ中...");
+      await waitMs(1500);
+    }
+
+    for (const model of activeList) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      if (onProgress) {
+        onProgress(round === 0 ? `解析中... (${model})` : `再試行中... (${model})`);
       }
-      return { parsed: JSON.parse(jsonMatch[0]), used: model };
-    } catch (err) {
-      if (String(err?.message || "").includes("HTTP ")) {
-        throw err;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        const errMsg = data?.error?.message || "";
+        logs.push(`${model}->${res.status}`);
+
+        if (res.status === 401 || res.status === 403) {
+          throw new Error(`認証エラー HTTP ${res.status}: ${errMsg || "APIキーを確認してくれ"}`);
+        }
+
+        if (skipStatuses.has(res.status)) {
+          if (res.status === 429 || res.status >= 500) {
+            retryNextRound.push(model);
+            lastTransientErr = `HTTP ${res.status}: ${errMsg || "一時的な高負荷"}`;
+          }
+          continue;
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${errMsg || "応答エラー"} (${logs.join(", ")})`);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          lastTransientErr = `JSON抽出失敗(${model})`;
+          continue;
+        }
+        return { parsed: JSON.parse(jsonMatch[0]), used: model };
+      } catch (err) {
+        const msg = String(err?.message || err);
+        if (msg.includes("認証エラー")) throw err;
+        logs.push(`${model}->ERR`);
+        lastTransientErr = msg;
       }
     }
+    candidates._retryList = retryNextRound;
   }
 
-  throw new Error(`全候補モデルで失敗 (${logs.join(", ")})`);
+  throw new Error(`${lastTransientErr || "全候補モデルで失敗"} (${logs.join(", ")})`);
 }
 
 function guessMachineKey(hint) {
@@ -2879,12 +2980,12 @@ function highlightField(boxId, inputId, val) {
   if (el) el.addEventListener("input", renderAiSettingEstimate);
 });
 
-async function handleImageFile(file) {
-  if (!file) return;
+async function runAiAnalysis(b64) {
   const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim().replace(/\s+/g, "");
   const statusEl = document.getElementById("aiStatus");
-  const prevEl = document.getElementById("previewImg");
   const diffNoteEl = document.getElementById("diffSourceNote");
+  const retryWrap = document.getElementById("retryAiWrap");
+
   diffNoteEl.classList.add("hidden");
   diffNoteEl.textContent = "";
 
@@ -2894,14 +2995,16 @@ async function handleImageFile(file) {
     return;
   }
 
+  aiBusy = true;
+  retryWrap.classList.add("hidden");
   try {
     statusEl.style.color = "#fde047";
     statusEl.textContent = "数値・スランプグラフを解析中...";
-    const b64 = await fileToResizedBase64(file);
-    prevEl.src = "data:image/jpeg;base64," + b64;
-    prevEl.classList.remove("hidden");
 
-    const { parsed, used } = await callGeminiVisionWithGraph(apiKey, b64, "image/jpeg");
+    const { parsed, used } = await callGeminiVisionWithGraph(apiKey, b64, "image/jpeg", (msg) => {
+      statusEl.style.color = "#fde047";
+      statusEl.textContent = msg;
+    });
 
     highlightField("fbox-totalG", "in-totalG", parsed.totalG);
     highlightField("fbox-currG", "in-currG", parsed.currG);
@@ -2931,16 +3034,47 @@ async function handleImageFile(file) {
 
     statusEl.style.color = "#34d399";
     statusEl.textContent = `読取成功（モデル: ${used}）。推定設定を確認して判定を押せ。`;
+    retryWrap.classList.remove("hidden");
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
-    statusEl.textContent = "読取エラー: " + (err?.message || String(err));
+    statusEl.textContent = "読取エラー: " + (err?.message || String(err)) + "\n※一時混雑の場合は上の「もう一度読み取る」を押してくれ。";
+    retryWrap.classList.remove("hidden");
+    beep("minus");
+  } finally {
+    aiBusy = false;
+  }
+}
+
+async function handleImageFile(file) {
+  if (!file) return;
+  const prevEl = document.getElementById("previewImg");
+  const statusEl = document.getElementById("aiStatus");
+  try {
+    statusEl.style.color = "#fde047";
+    statusEl.textContent = "画像を最適化中...";
+    const b64 = await fileToResizedBase64(file);
+    lastImageBase64 = b64;
+    prevEl.src = "data:image/jpeg;base64," + b64;
+    prevEl.classList.remove("hidden");
+    await runAiAnalysis(b64);
+  } catch (err) {
+    statusEl.style.color = "#fb7185";
+    statusEl.textContent = "画像読込エラー: " + (err?.message || String(err));
     beep("minus");
   }
 }
 
-document.getElementById("camInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
-document.getElementById("fileInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
+document.getElementById("camInput").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = "";
+  await handleImageFile(f);
+});
+document.getElementById("fileInput").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = "";
+  await handleImageFile(f);
+});
 
 refreshApiBadge();
 renderAll();
