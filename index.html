@@ -416,6 +416,34 @@
     font-weight: 900;
   }
 
+  .copy-btn {
+    width: 100%;
+    border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    background: color-mix(in srgb, var(--accent) 18%, rgba(18, 14, 30, 0.95));
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .copy-btn:active { transform: scale(0.98); }
+
+  .copy-toast {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #34d399;
+    text-align: center;
+    min-height: 15px;
+  }
+
   .prob-bars { display: flex; flex-direction: column; gap: 7px; }
   .prob-row { display: grid; grid-template-columns: 44px 1fr 56px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
   .bar-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
@@ -817,6 +845,9 @@
           <button type="button" class="inv-plus" onclick="stepInvest(1)">+¥1,000 (50枚)</button>
         </div>
       </div>
+
+      <button type="button" class="copy-btn" id="copyConsultBtn">📋 現状データを相談用にコピー</button>
+      <div class="copy-toast" id="copyToast"></div>
     </div>
   </section>
 
@@ -1336,6 +1367,78 @@ function fmtRate(count, games) {
   if (!count || games <= 0) return "1/-";
   return "1/" + (games / count).toFixed(1);
 }
+
+// Build & Copy Consultation Text
+function buildConsultText() {
+  const m = MACHINES[state.machine];
+  const ph = PHASES[state.phase];
+  const totalG = state.games;
+  const selfG = state.selfGames || 0;
+  const yen = state.investUnits * 1000;
+  const medals = state.investUnits * 50;
+  const bb = state.soloBig + state.dupBig;
+  const rb = state.soloReg + state.dupReg;
+  const grape = state.grape;
+
+  const bbRate = fmtRate(bb, totalG);
+  const rbRate = fmtRate(rb, totalG);
+  const grapeRate = fmtRate(grape, totalG);
+  const { bestSetting, probs } = computeBayes();
+  const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
+
+  return [
+    `【${m.name}｜${ph.label}】`,
+    `総ゲーム数: ${totalG}G / 自ゲーム数: ${selfG}G / 投資: ¥${yen.toLocaleString()}（${medals}枚）`,
+    `BB: ${bb}回（${bbRate}）/ RB: ${rb}回（${rbRate}）/ ぶどう: ${grape}回（${grapeRate}）`,
+    `ベイズ最尤: 設定${bestSetting}（${topPct}%）`,
+    `この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`
+  ].join("\n");
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
+document.getElementById("copyConsultBtn").addEventListener("click", async () => {
+  const toast = document.getElementById("copyToast");
+  const txt = buildConsultText();
+  const ok = await copyTextToClipboard(txt);
+  if (ok) {
+    toast.style.color = "#34d399";
+    toast.textContent = "コピー完了！チャットにそのまま貼り付けろ";
+    beep("bonus");
+  } else {
+    toast.style.color = "#fb7185";
+    toast.textContent = "コピー失敗。画面を長押しして手動コピーしてくれ";
+    beep("minus");
+  }
+  setTimeout(() => {
+    toast.textContent = "";
+  }, 3200);
+});
 
 function renderAll() {
   const m = MACHINES[state.machine];
