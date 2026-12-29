@@ -20,9 +20,6 @@
     --grape-glow: rgba(34, 197, 94, 0.35);
     --text: #f8fafc;
     --muted: #94a3b8;
-    --danger: #f43f5e;
-    --warn: #eab308;
-    --ok: #10b981;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
   }
@@ -60,7 +57,6 @@
     padding: 0 12px 16px;
   }
 
-  /* Header */
   .top-bar {
     display: flex;
     align-items: center;
@@ -76,7 +72,6 @@
     font-weight: 800;
     font-size: 13px;
     letter-spacing: 0.04em;
-    min-width: 0;
   }
 
   .brand-dot {
@@ -85,14 +80,12 @@
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
-    flex-shrink: 0;
   }
 
   .toggles {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
   }
 
   .pill-btn {
@@ -104,9 +97,6 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
   }
 
   .pill-btn.active {
@@ -114,9 +104,7 @@
     box-shadow: 0 0 10px var(--accent-glow);
   }
 
-  .pill-btn.off {
-    opacity: 0.55;
-  }
+  .pill-btn.off { opacity: 0.55; }
 
   .select-row {
     display: grid;
@@ -137,7 +125,6 @@
     outline: none;
   }
 
-  /* Cards */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -158,7 +145,6 @@
     justify-content: space-between;
   }
 
-  /* Stats Strip */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -174,25 +160,9 @@
     text-align: center;
   }
 
-  .stat-label {
-    font-size: 10px;
-    color: var(--muted);
-    font-weight: 700;
-  }
-
-  .stat-val {
-    font-size: 15px;
-    font-weight: 900;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stat-sub {
-    font-size: 10px;
-    color: var(--muted);
-    margin-top: 1px;
-    font-variant-numeric: tabular-nums;
-  }
+  .stat-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .stat-val { font-size: 15px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
 
   .game-step-row {
     display: grid;
@@ -211,11 +181,6 @@
     cursor: pointer;
   }
 
-  .mini-btn:active {
-    transform: scale(0.96);
-  }
-
-  /* Mode & Action Bar */
   .ctrl-bar {
     display: grid;
     grid-template-columns: 1.15fr 0.9fr 0.95fr;
@@ -223,7 +188,6 @@
     margin-bottom: 10px;
   }
 
-  /* Haptic Switch Label Wrapper */
   .haptic-wrap {
     position: relative;
     display: block;
@@ -258,7 +222,6 @@
     background: var(--card-2);
     color: var(--text);
     text-align: center;
-    transition: transform 0.08s ease, background 0.15s ease;
   }
 
   .mode-btn.minus {
@@ -284,11 +247,7 @@
     color: #fda4af;
   }
 
-  /* Main Grape Button */
-  .grape-card {
-    position: relative;
-    margin-bottom: 10px;
-  }
+  .grape-card { position: relative; margin-bottom: 10px; }
 
   .grape-btn {
     width: 100%;
@@ -302,38 +261,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: transform 0.08s ease, filter 0.12s ease;
   }
 
-  .grape-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-align: left;
-  }
+  .grape-left { display: flex; align-items: center; gap: 12px; text-align: left; }
+  .grape-name { font-size: 22px; font-weight: 900; }
+  .grape-prob { font-size: 12px; color: #d1fae5; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .grape-count { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
 
-  .grape-name {
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 0.02em;
-  }
-
-  .grape-prob {
-    font-size: 12px;
-    color: #d1fae5;
-    font-weight: 700;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .grape-count {
-    font-size: 36px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-  }
-
-  /* Bonus & Cherry Grid */
   .sub-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -354,35 +288,13 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.08s ease, border-color 0.12s ease;
   }
 
-  .cnt-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding-right: 18px;
-  }
+  .cnt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-right: 18px; }
+  .cnt-label { font-size: 13px; font-weight: 800; }
+  .cnt-num { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .cnt-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  .cnt-label {
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .cnt-num {
-    font-size: 22px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .cnt-sub {
-    font-size: 11px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Setting Dot on buttons */
   .setting-dot {
     position: absolute;
     top: 9px;
@@ -394,15 +306,12 @@
     pointer-events: none;
   }
 
-  .dot-1 { background: #f8fafc; box-shadow: 0 0 8px rgba(248, 250, 252, 0.7); }
-  .dot-2 { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.8); }
-  .dot-3 { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.8); }
-  .dot-4 { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.8); }
-  .dot-5 { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
-  .dot-6 {
-    background: linear-gradient(135deg, #f43f5e, #eab308, #22c55e, #3b82f6, #a855f7);
-    box-shadow: 0 0 10px rgba(236, 72, 153, 0.9);
-  }
+  .dot-1 { background: #f8fafc; }
+  .dot-2 { background: #3b82f6; }
+  .dot-3 { background: #eab308; }
+  .dot-4 { background: #22c55e; }
+  .dot-5 { background: #ef4444; }
+  .dot-6 { background: linear-gradient(135deg, #f43f5e, #eab308, #22c55e, #3b82f6, #a855f7); }
 
   .legend-line {
     display: flex;
@@ -411,28 +320,14 @@
     font-size: 10px;
     color: var(--muted);
     padding: 4px 2px 8px;
-    gap: 4px;
     flex-wrap: wrap;
+    gap: 4px;
   }
 
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-  }
+  .legend-item { display: inline-flex; align-items: center; gap: 3px; }
+  .legend-swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-  .legend-swatch {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-
-  /* Flash & Float +1/-1 */
-  .flash-hit {
-    animation: hitFlash 0.24s ease;
-  }
-
+  .flash-hit { animation: hitFlash 0.24s ease; }
   @keyframes hitFlash {
     0% { transform: scale(0.95); filter: brightness(1.45); }
     100% { transform: scale(1); filter: brightness(1); }
@@ -447,43 +342,19 @@
     pointer-events: none;
     animation: floatUp 0.65s ease forwards;
   }
-
   .float-delta.plus { color: #86efac; }
   .float-delta.minus { color: #fda4af; }
-
   @keyframes floatUp {
     0% { opacity: 1; transform: translateY(0) scale(0.95); }
     100% { opacity: 0; transform: translateY(-24px) scale(1.1); }
   }
 
-  /* Investment Box */
-  .invest-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .invest-main {
-    font-size: 20px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .invest-sub {
-    font-size: 11px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
+  .invest-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .invest-main { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .invest-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .invest-warn { color: #facc15; }
   .invest-alert { color: #fb7185; }
-
-  .invest-btns {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .invest-btns { display: flex; align-items: center; gap: 6px; }
 
   .inv-minus {
     width: 44px;
@@ -494,9 +365,6 @@
     color: var(--text);
     font-size: 18px;
     font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .inv-plus {
@@ -509,92 +377,27 @@
     color: #fff;
     font-size: 13px;
     font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  /* Bayesian & Tables */
-  .prob-bars {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
+  .prob-bars { display: flex; flex-direction: column; gap: 7px; }
+  .prob-row { display: grid; grid-template-columns: 44px 1fr 56px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .bar-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
 
-  .prob-row {
-    display: grid;
-    grid-template-columns: 44px 1fr 56px;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: center; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 800; }
 
-  .bar-track {
-    height: 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: width 0.25s ease;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  th, td {
-    padding: 6px 5px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--muted);
-    font-weight: 800;
-  }
-
-  /* Atozumo AI Tab */
-  .field-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .field-box {
     background: rgba(12, 10, 22, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 11px;
     padding: 7px 9px;
   }
-
-  .field-box.ai-hit {
-    border-color: #facc15;
-    box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
-  }
-
-  .field-box label {
-    display: block;
-    font-size: 10px;
-    color: var(--muted);
-    font-weight: 700;
-    margin-bottom: 3px;
-  }
-
+  .field-box.ai-hit { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+  .field-box label { display: block; font-size: 10px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
   .field-box input {
     width: 100%;
     background: transparent;
@@ -607,12 +410,7 @@
     -webkit-user-select: text;
   }
 
-  .key-row {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 6px;
-  }
-
+  .key-row { display: flex; gap: 6px; margin-bottom: 6px; }
   .key-input {
     flex: 1;
     background: rgba(12, 10, 22, 0.9);
@@ -638,13 +436,7 @@
     margin-top: 6px;
   }
 
-  .cam-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
+  .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .cam-btn {
     border: 1px solid var(--border);
     background: var(--card-2);
@@ -669,21 +461,15 @@
 
   .status-msg {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.45;
     white-space: pre-line;
+    word-break: break-word;
   }
 
-  .badge-ok {
-    color: #34d399;
-    font-size: 11px;
-  }
-
-  .badge-warn {
-    color: #fbbf24;
-    font-size: 11px;
-  }
+  .badge-ok { color: #34d399; font-size: 11px; }
+  .badge-warn { color: #fbbf24; font-size: 11px; }
 
   .judge-box {
     border-radius: 14px;
@@ -693,13 +479,8 @@
     background: rgba(15, 12, 28, 0.9);
   }
 
-  .judge-verdict {
-    font-size: 17px;
-    font-weight: 900;
-    margin-bottom: 4px;
-  }
+  .judge-verdict { font-size: 17px; font-weight: 900; margin-bottom: 4px; }
 
-  /* Bottom Nav */
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -739,7 +520,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- Top Header -->
   <div class="top-bar">
     <div class="brand">
       <span class="brand-dot" id="brandDot"></span>
@@ -756,7 +536,6 @@
     <select id="phaseSelect"></select>
   </div>
 
-  <!-- TAB 1: COUNTER -->
   <section id="tab-counter">
     <div class="card">
       <div class="stats-grid">
@@ -804,13 +583,12 @@
       <button type="button" class="action-btn danger" id="resetBtn">🗑 リセット</button>
     </div>
 
-    <!-- Grape Button -->
     <div class="grape-card" id="card-grape">
       <label class="haptic-wrap haptic-live" id="wrap-grape">
         <input type="checkbox" switch id="sw-grape">
         <div class="grape-btn" id="btn-grape">
           <div class="grape-left">
-            <svg width="34" height="34" viewBox="0 0 36 36" id="grapeSvg">
+            <svg width="34" height="34" viewBox="0 0 36 36">
               <path d="M18 3 C18 7 15 9 12 9" stroke="#a3e635" stroke-width="2.5" fill="none" stroke-linecap="round"/>
               <circle cx="13" cy="14" r="4.2" fill="var(--grape)"/>
               <circle cx="23" cy="14" r="4.2" fill="var(--grape)"/>
@@ -830,7 +608,6 @@
       <span class="setting-dot" id="dot-grape"></span>
     </div>
 
-    <!-- Bonus & Cherry -->
     <div class="sub-grid">
       <div id="card-soloBig" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-soloBig">
@@ -914,7 +691,6 @@
       <span class="legend-item"><i class="legend-swatch" style="background:linear-gradient(135deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7);"></i>6（最尤表示）</span>
     </div>
 
-    <!-- Investment Counter (50枚 = ¥1,000 = 1カウント) -->
     <div class="card">
       <div class="card-title">
         <span>💴 投資額カウンター（50枚＝¥1,000）</span>
@@ -933,7 +709,6 @@
     </div>
   </section>
 
-  <!-- TAB 2: BAYES -->
   <section id="tab-bayes" class="hidden">
     <div class="card">
       <div class="card-title">
@@ -968,19 +743,18 @@
     </div>
   </section>
 
-  <!-- TAB 3: ATOZUMO AI -->
   <section id="tab-ai" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>🤖 AI画像読み取り（自動モデル切替）</span>
+        <span>🤖 AI画像読み取り（AQキー／ヘッダー認証対応）</span>
         <span id="apiStatusBadge" class="badge-warn">未設定</span>
       </div>
 
       <div class="key-row">
-        <input type="password" class="key-input" id="apiKeyInput" placeholder="Gemini APIキーを貼り付け" autocomplete="off">
+        <input type="text" class="key-input" id="apiKeyInput" placeholder="AQ... または AIza... キーを貼り付け" autocomplete="off">
         <button type="button" class="pill-btn active" id="saveKeyBtn">保存</button>
       </div>
-      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。404対策で複数モデル・エンドポイントを自動試行するぞ。</div>
+      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。x-goog-api-keyヘッダーでネイティブAPIへ送信するぞ。</div>
 
       <div class="cam-grid">
         <label class="cam-btn">
@@ -1039,7 +813,6 @@
   </section>
 </div>
 
-<!-- Bottom Navigation -->
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="counter" id="nav-counter">
     <span>🎰</span>
@@ -1156,9 +929,6 @@ const defaultState = () => ({
 
 let state = loadState();
 let audioCtx = null;
-let lastImageBase64 = "";
-let lastImageMime = "image/jpeg";
-let aiSuggestedMachineKey = null;
 
 function loadState() {
   try {
@@ -1171,9 +941,7 @@ function loadState() {
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
 }
 
 function beep(kind = "tap") {
@@ -1184,8 +952,7 @@ function beep(kind = "tap") {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = kind === "bonus" ? "triangle" : "sine";
-    const freq = kind === "bonus" ? 880 : kind === "minus" ? 310 : 540;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(kind === "bonus" ? 880 : kind === "minus" ? 310 : 540, audioCtx.currentTime);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (kind === "bonus" ? 0.16 : 0.055));
     osc.connect(gain);
@@ -1196,8 +963,7 @@ function beep(kind = "tap") {
 }
 
 function syncHapticInputs() {
-  const wraps = document.querySelectorAll(".haptic-wrap");
-  wraps.forEach(wrap => {
+  document.querySelectorAll(".haptic-wrap").forEach(wrap => {
     const inp = wrap.querySelector('input[type="checkbox"]');
     if (!inp) return;
     if (state.hapticOn) {
@@ -1395,7 +1161,6 @@ function renderAll() {
     if (dot) dot.className = "setting-dot dot-" + bestSetting;
   });
 
-  // Investment
   const yen = state.investUnits * 1000;
   const medals = state.investUnits * 50;
   const yenEl = document.getElementById("investYen");
@@ -1435,21 +1200,17 @@ function renderBayesTab(probs, bestSetting, m) {
     ["チェリー", state.cherry, m.cherry]
   ];
 
-  const tbody = document.getElementById("theoryTbody");
-  tbody.innerHTML = rowsSpec.map(([label, cnt, arr]) => {
+  document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
     const actual = fmtRate(cnt, G);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
     return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
   }).join("");
 }
 
-// Event Wiring for Haptic Switches
 function wireSwitch(swId, fn) {
   const sw = document.getElementById(swId);
   if (!sw) return;
-  sw.addEventListener("change", () => {
-    fn();
-  });
+  sw.addEventListener("change", fn);
 }
 
 wireSwitch("sw-mode", () => {
@@ -1458,7 +1219,6 @@ wireSwitch("sw-mode", () => {
   saveState();
   renderAll();
 });
-
 wireSwitch("sw-undo", doUndo);
 wireSwitch("sw-grape", () => applyCounter("grape", false));
 wireSwitch("sw-soloBig", () => applyCounter("soloBig", true));
@@ -1487,7 +1247,6 @@ document.getElementById("hapticToggle").addEventListener("click", () => {
   renderAll();
 });
 
-// Populate Selects
 const mSel = document.getElementById("machineSelect");
 Object.entries(MACHINES).forEach(([k, v]) => {
   const opt = document.createElement("option");
@@ -1514,7 +1273,6 @@ pSel.addEventListener("change", () => {
   renderAll();
 });
 
-// Tab Switch
 document.querySelectorAll(".nav-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
@@ -1525,7 +1283,6 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
   });
 });
 
-// API Key Handling
 const apiKeyInput = document.getElementById("apiKeyInput");
 const apiBadge = document.getElementById("apiStatusBadge");
 
@@ -1533,7 +1290,7 @@ function refreshApiBadge() {
   const k = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
   if (k) {
     apiKeyInput.value = k;
-    apiBadge.textContent = "保存済み";
+    apiBadge.textContent = k.startsWith("AQ.") ? "保存済(AQ)" : "保存済";
     apiBadge.className = "badge-ok";
   } else {
     apiBadge.textContent = "未設定";
@@ -1549,7 +1306,6 @@ document.getElementById("saveKeyBtn").addEventListener("click", () => {
   beep("tap");
 });
 
-// Image Resize & Gemini Multi-Model / Multi-Endpoint Fallback
 async function fileToResizedBase64(file, maxSide = 1280) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1583,15 +1339,13 @@ async function fileToResizedBase64(file, maxSide = 1280) {
   });
 }
 
-const CANDIDATE_TARGETS = [
-  { ver: "v1beta", model: "gemini-2.5-flash" },
-  { ver: "v1beta", model: "gemini-2.5-flash-lite" },
-  { ver: "v1beta", model: "gemini-2.0-flash" },
-  { ver: "v1",     model: "gemini-2.5-flash" },
-  { ver: "v1",     model: "gemini-2.0-flash" }
+const MODEL_CANDIDATES = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash"
 ];
 
-async function callGeminiVision(apiKey, base64Data, mimeType) {
+async function callGeminiWithAqHeader(apiKey, base64Data, mimeType) {
   const prompt = [
     "パチスロ（ジャグラー系）のデータカウンターまたはデータサイト画面の画像から数値を読み取ってJSONのみで返せ。",
     "不明な項目はnullにすること。",
@@ -1607,51 +1361,57 @@ async function callGeminiVision(apiKey, base64Data, mimeType) {
         ]
       }
     ],
-    generationConfig: {
-      temperature: 0.1
-    }
+    generationConfig: { temperature: 0.1 }
   };
 
-  let lastErr = null;
+  const logs = [];
 
-  for (const t of CANDIDATE_TARGETS) {
-    const url = `https://generativelanguage.googleapis.com/${t.ver}/models/${t.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  for (const model of MODEL_CANDIDATES) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     try {
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
         body: JSON.stringify(payload)
       });
 
+      const data = await res.json().catch(() => ({}));
+      const errMsg = data?.error?.message || "";
+      logs.push(`${model} -> HTTP ${res.status}${errMsg ? " (" + errMsg.slice(0, 60) + ")" : ""}`);
+
       if (res.status === 404) {
-        lastErr = new Error(`${t.ver}/${t.model} が 404`);
         continue;
       }
 
-      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(`APIエラー (${res.status}): ${msg}`);
+        throw new Error(`HTTP ${res.status}: ${errMsg || "応答エラー"}\nログ: ${logs.join(" / ")}`);
       }
 
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        throw new Error("JSON抽出に失敗: " + rawText.slice(0, 120));
+        throw new Error(`JSON抽出失敗: ${rawText.slice(0, 100)}\nログ: ${logs.join(" / ")}`);
       }
-      return { parsed: JSON.parse(jsonMatch[0]), used: `${t.ver}/${t.model}` };
+
+      return { parsed: JSON.parse(jsonMatch[0]), used: model, logs };
     } catch (err) {
-      lastErr = err;
+      if (String(err?.message || "").includes("HTTP ")) {
+        throw err;
+      }
+      logs.push(`${model} -> 通信例外 (${err?.message || err})`);
     }
   }
 
-  throw lastErr || new Error("全候補エンドポイントで応答なし");
+  throw new Error(`全モデル404または通信失敗\nログ: ${logs.join(" / ")}`);
 }
 
 function guessMachineKey(hint) {
   if (!hint) return null;
   const s = String(hint).toLowerCase();
-  if (s.includes("vi") || s.includes("6") && s.includes("マイ")) return "my6";
+  if (s.includes("vi") || (s.includes("6") && s.includes("マイ"))) return "my6";
   if (s.includes("マイ")) return "my5";
   if (s.includes("ゴーゴー") || s.includes("gogo") || s.includes("ゴージャグ")) return "gogo3";
   if (s.includes("アイム") || s.includes("im")) return "im";
@@ -1678,20 +1438,18 @@ async function handleImageFile(file) {
 
   if (!apiKey) {
     statusEl.style.color = "#fb7185";
-    statusEl.textContent = "先にGemini APIキーを入力して保存してくれ。";
+    statusEl.textContent = "先にAPIキーを入力して保存してくれ。";
     return;
   }
 
   try {
     statusEl.style.color = "#fde047";
-    statusEl.textContent = "画像を圧縮して解析中...";
+    statusEl.textContent = "画像を圧縮して解析中（x-goog-api-key送信）...";
     const b64 = await fileToResizedBase64(file);
-    lastImageBase64 = b64;
-    lastImageMime = "image/jpeg";
     prevEl.src = "data:image/jpeg;base64," + b64;
     prevEl.classList.remove("hidden");
 
-    const { parsed, used } = await callGeminiVision(apiKey, b64, lastImageMime);
+    const { parsed, used } = await callGeminiWithAqHeader(apiKey, b64, "image/jpeg");
 
     highlightField("fbox-totalG", "in-totalG", parsed.totalG);
     highlightField("fbox-currG", "in-currG", parsed.currG);
@@ -1700,7 +1458,6 @@ async function handleImageFile(file) {
     highlightField("fbox-diff", "in-diff", parsed.diff);
 
     const mKey = guessMachineKey(parsed.machineHint);
-    aiSuggestedMachineKey = mKey;
     document.getElementById("aiDetectedMachine").textContent = parsed.machineHint
       ? `推定: ${parsed.machineHint}`
       : "機種推定なし";
@@ -1712,7 +1469,7 @@ async function handleImageFile(file) {
     }
 
     statusEl.style.color = "#34d399";
-    statusEl.textContent = `読み取り完了（${used}）。黄枠の数値を確認して判定を押せ。`;
+    statusEl.textContent = `読取成功（${used}）。黄枠の数値を確認して判定を押せ。`;
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
@@ -1724,7 +1481,6 @@ async function handleImageFile(file) {
 document.getElementById("camInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
 document.getElementById("fileInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
 
-// Atozumo Judgment
 document.getElementById("judgeBtn").addEventListener("click", () => {
   const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
   const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
@@ -1740,7 +1496,6 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   const comb = bonus > 0 && totalG > 0 ? (totalG / bonus).toFixed(1) : "-";
   const regRate = reg > 0 && totalG > 0 ? (totalG / reg).toFixed(1) : "-";
 
-  // Estimate grape from diff & bonuses: approx out = big*252 + reg*96 + diff, in = totalG*3
   let estGrape = null;
   let estGrapeRate = "-";
   if (hasDiff && totalG >= 500) {
@@ -1750,7 +1505,6 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
     if (estGrape > 0) estGrapeRate = "1/" + (totalG / estGrape).toFixed(1);
   }
 
-  // Score calculation
   let score = 0;
   if (totalG >= 3000) score += 15;
   if (reg > 0 && totalG / reg <= 330) score += 25;
@@ -1788,7 +1542,6 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   beep("tap");
 });
 
-// Handoff to Counter
 document.getElementById("handoffBtn").addEventListener("click", () => {
   const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
   const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
