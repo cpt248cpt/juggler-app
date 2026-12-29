@@ -318,7 +318,7 @@
   .stat-val { font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .stat-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
 
-  /* Direct Input Option Area (replaces old totalG step buttons) */
+  /* Direct Input Option Area */
   .direct-toggle-face {
     width: 100%;
     border: 1px dashed color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
@@ -628,6 +628,13 @@
     justify-content: center;
   }
 
+  .copy-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 9px;
+  }
+
   .copy-face {
     width: 100%;
     border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
@@ -642,6 +649,12 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+  }
+
+  .copy-face.report-face {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.18));
+    color: #d1fae5;
   }
 
   .copy-toast {
@@ -916,7 +929,7 @@
         </div>
       </div>
 
-      <!-- 旧・総G増減スペース → 直接入力オプション -->
+      <!-- 直接入力オプション -->
       <label class="haptic-wrap haptic-live">
         <input type="checkbox" switch id="sw-directToggle">
         <span class="direct-toggle-face" id="directToggleFace">✎ 総G・自G・累計BB・RB を直接入力 ▾</span>
@@ -1101,10 +1114,16 @@
         </div>
       </div>
 
-      <label class="haptic-wrap haptic-live" style="margin-top:8px;">
-        <input type="checkbox" switch id="sw-copy">
-        <span class="copy-face" id="copyConsultBtn">📋 現状データを相談用にコピー</span>
-      </label>
+      <div class="copy-stack">
+        <label class="haptic-wrap haptic-live">
+          <input type="checkbox" switch id="sw-copy">
+          <span class="copy-face" id="copyConsultBtn">📋 現状データを相談用にコピー</span>
+        </label>
+        <label class="haptic-wrap haptic-live">
+          <input type="checkbox" switch id="sw-copyEnd">
+          <span class="copy-face report-face" id="copyReportBtn">🏁 打ち終わりデータを報告用にコピー</span>
+        </label>
+      </div>
       <div class="copy-toast" id="copyToast"></div>
     </div>
   </section>
@@ -1358,6 +1377,7 @@ const defaultState = () => ({
 let state = loadState();
 let audioCtx = null;
 let directOpen = false;
+let toastTimer = null;
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -1763,6 +1783,12 @@ function fmtRate(count, games) {
   return "1/" + (games / count).toFixed(1);
 }
 
+function formatNowTimestamp() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function buildConsultText() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1789,6 +1815,38 @@ function buildConsultText() {
     `累計BB: ${cumBb}回（${cumBbRate}）/ 累計RB: ${cumRb}回（${cumRbRate}）/ 自ぶどう: ${grape}回（自G ${grapeRate}）`,
     `自カウント: BB ${selfBb}回 / RB ${selfRb}回 ｜ ${bayesLabel}`,
     `この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`
+  ].join("\n");
+}
+
+function buildEndReportText() {
+  const m = MACHINES[state.machine];
+  const ph = PHASES[state.phase];
+  const totalG = state.games || 0;
+  const selfG = state.selfGames || 0;
+  const yen = state.investUnits * 1000;
+  const medals = state.investUnits * 50;
+  const cumBb = state.cumBig || 0;
+  const cumRb = state.cumReg || 0;
+  const selfBb = state.soloBig + state.dupBig;
+  const selfRb = state.soloReg + state.dupReg;
+  const grape = state.grape || 0;
+  const cherry = state.cherry || 0;
+
+  const { bestSetting, probs, hasSelfG } = computeBayes();
+  const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
+  const bayesLabel = hasSelfG ? `設定${bestSetting}（${topPct}%）` : "自G未入力";
+
+  return [
+    `【実戦終了報告｜${m.name}｜${ph.label}】`,
+    `終了時刻: ${formatNowTimestamp()}`,
+    `総G: ${totalG.toLocaleString()}G / 自G: ${selfG.toLocaleString()}G`,
+    `累計: BB ${cumBb}回(${fmtRate(cumBb, totalG)}) / RB ${cumRb}回(${fmtRate(cumRb, totalG)}) / 合算 ${fmtRate(cumBb + cumRb, totalG)}`,
+    `自G: BB ${selfBb}回(単${state.soloBig}・重${state.dupBig} / ${fmtRate(selfBb, selfG)}) / RB ${selfRb}回(単${state.soloReg}・重${state.dupReg} / ${fmtRate(selfRb, selfG)}) / 合算 ${fmtRate(selfBb + selfRb, selfG)}`,
+    `小役(自G): ぶどう ${grape}回(${fmtRate(grape, selfG)}) / チェリー ${cherry}回(${fmtRate(cherry, selfG)})`,
+    `自Gベイズ最尤: ${bayesLabel}`,
+    `投資: ¥${yen.toLocaleString()}（${medals}枚）`,
+    `台番: `,
+    `回収枚数: `
   ].join("\n");
 }
 
@@ -1819,22 +1877,38 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-async function runCopyConsult() {
+function showCopyToast(msg, isOk) {
   const toast = document.getElementById("copyToast");
+  toast.style.color = isOk ? "#34d399" : "#fb7185";
+  toast.textContent = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.textContent = "";
+  }, 3400);
+}
+
+async function runCopyConsult() {
   const txt = buildConsultText();
   const ok = await copyTextToClipboard(txt);
   if (ok) {
-    toast.style.color = "#34d399";
-    toast.textContent = "コピー完了！チャットにそのまま貼り付けろ";
+    showCopyToast("相談用コピー完了！チャットにそのまま貼り付けろ", true);
     beep("bonus");
   } else {
-    toast.style.color = "#fb7185";
-    toast.textContent = "コピー失敗。画面を長押しして手動コピーしてくれ";
+    showCopyToast("コピー失敗。権限かブラウザ設定を確認してくれ", false);
     beep("minus");
   }
-  setTimeout(() => {
-    toast.textContent = "";
-  }, 3200);
+}
+
+async function runCopyReport() {
+  const txt = buildEndReportText();
+  const ok = await copyTextToClipboard(txt);
+  if (ok) {
+    showCopyToast("終了報告コピー完了！台番・回収枚数を足して送ってくれ", true);
+    beep("bonus");
+  } else {
+    showCopyToast("コピー失敗。権限かブラウザ設定を確認してくれ", false);
+    beep("minus");
+  }
 }
 
 function renderAll() {
@@ -2038,6 +2112,7 @@ wireSwitch("sw-cherry", () => applyCounter("cherry", false));
 wireSwitch("sw-invMinus", () => stepInvest(-1));
 wireSwitch("sw-invPlus", () => stepInvest(1));
 wireSwitch("sw-copy", runCopyConsult);
+wireSwitch("sw-copyEnd", runCopyReport);
 
 // AI Tab switches
 wireSwitch("sw-saveKey", () => {
