@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" id="metaThemeColor" content="#0a0312" />
+  <title>JUGGLER PRO｜小役カウンター＆AI後ヅモ</title>
+  <style>
+    :root {
+      /* 機種ダイナミックテーマ（初期値：マイジャグVI） */
+      --theme-accent: #e879f9;
+      --theme-accent-2: #a855f7;
+      --theme-bg-top: #240938;
+      --theme-bg-base: #0a0312;
+      --theme-surface: rgba(31, 10, 53, 0.92);
+      --theme-surface-2: rgba(18, 5, 32, 0.96);
+      --theme-border: rgba(232, 121, 249, 0.34);
+      --theme-border-hi: rgba(232, 121, 249, 0.72);
+      --theme-glow: rgba(232, 121, 249, 0.48);
+
+      /* ぶどうボタン（初期値：緑ぶどう・マスカット系） */
+      --grape-bg-1: rgba(34, 197, 94, 0.32);
+      --grape-bg-2: rgba(8, 36, 22, 0.96);
+      --grape-bdr: #4ade80;
+      --grape-glow: rgba(74, 222, 128, 0.42);
+
+      --text: #f8f5ff;
+      --sub: #e2d4f0;
+      --muted: #9f8fb8;
+      --gold: #fde047;
+      --green: #4ade80;
+      --red: #f87171;
+      --cyan: #38bdf8;
+      --hdr-h: 98px;
+      --tab-h: 62px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--theme-bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease;
+    }
+
+    input[type="number"], input[type="text"], input[type="password"], select {
+      -webkit-user-select: auto;
+      user-select: auto;
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% -8%, var(--theme-bg-top) 0%, var(--theme-bg-base) 62%);
+      padding-top: calc(var(--hdr-h) + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(var(--tab-h) + 18px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+      transition: background 0.35s ease;
+    }
+
+    /* ===== Fixed Header ===== */
+    .hdr {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 50;
+      background: rgba(10, 4, 18, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1.6px solid var(--theme-border-hi);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+      transition: border-color 0.35s ease;
+    }
+    .hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .hdr-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .theme-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--theme-accent);
+      box-shadow: 0 0 8px var(--theme-accent), 0 0 14px var(--theme-glow);
+      flex-shrink: 0;
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .hdr-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--gold), var(--theme-accent), #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+    .hdr-toggles {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .tog-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.2px solid var(--theme-border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: border-color 0.25s ease;
+    }
+    .tog-btn.on {
+      border-color: rgba(74, 222, 128, 0.72);
+      background: rgba(21, 128, 61, 0.26);
+      color: #86efac;
+    }
+    .tog-btn:active { transform: scale(0.93); }
+
+    .hdr-selects {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .sel-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .sel-dot {
+      position: absolute;
+      left: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--theme-accent);
+      box-shadow: 0 0 6px var(--theme-accent);
+      pointer-events: none;
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .hdr-sel {
+      width: 100%;
+      min-width: 0;
+      background: rgba(18, 8, 30, 0.92);
+      color: #fff;
+      border: 1.3px solid var(--theme-border);
+      border-radius: 9px;
+      padding: 6px 8px 6px 22px;
+      font-size: 12.5px;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.35s ease;
+    }
+    .hdr-sel.phase {
+      flex: 0.86;
+      padding-left: 8px;
+      color: var(--gold);
+      border-color: rgba(253, 224, 71, 0.55);
+    }
+
+    /* ===== Panels ===== */
+    .panel {
+      display: none;
+      padding: 10px 10px 8px;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--theme-surface), var(--theme-surface-2));
+      border: 1.2px solid var(--theme-border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+    .card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+    .card-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    /* ===== Tab 1: G数 & ミニ成績 ===== */
+    .g-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .g-box {
+      background: rgba(8, 3, 16, 0.72);
+      border: 1.1px solid var(--theme-border);
+      border-radius: 10px;
+      padding: 5px 7px;
+      transition: border-color 0.35s ease;
+    }
+    .g-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .g-inp {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .g-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+    .g-step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .g-step-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--theme-border);
+      color: #f3e8ff;
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .g-step-btn:active { transform: scale(0.94); background: var(--theme-glow); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+    .ms-item {
+      background: rgba(14, 6, 24, 0.88);
+      border: 1px solid var(--theme-border);
+      border-radius: 10px;
+      padding: 5px 3px;
+      text-align: center;
+      transition: border-color 0.35s ease;
+    }
+    .ms-item.hi {
+      border-color: var(--theme-accent);
+      background: rgba(36, 14, 56, 0.92);
+      box-shadow: 0 0 10px var(--theme-glow);
+    }
+    .ms-k { font-size: 9px; font-weight: 800; color: var(--muted); }
+    .ms-v { font-size: 12px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .ms-item.hi .ms-v { color: var(--gold); }
+
+    /* ===== <label> + <input type="checkbox" switch> カウントボタン（安定構造） ===== */
+    .haptic-sw {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cnt-btn {
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.15s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+    .cnt-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes neonFlash {
+      0%   { transform: scale(0.95); box-shadow: 0 0 22px var(--theme-accent), inset 0 0 16px rgba(253, 224, 71, 0.42); }
+      100% { transform: scale(1); }
+    }
+    .tap-flash {
+      animation: neonFlash 0.18s ease-out;
+    }
+
+    .float-pop {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 10px var(--theme-accent);
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUp 0.45s ease-out forwards;
+    }
+    .float-pop.minus { color: var(--red); }
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translate(-50%, -40%) scale(0.9); }
+      40%  { opacity: 1; transform: translate(-50%, -110%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -165%) scale(1.0); }
+    }
+
+    /* ===== 推測設定カラー発光ドット（右上カプセルバッジ） ===== */
+    .set-pill {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(8, 3, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 2px 6px 2px 4px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .set-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #475569;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .set-txt {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #e2e8f0;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .set-dot.s0 { background: #475569; box-shadow: none; }
+    .set-dot.s1 { background: #cbd5e1; box-shadow: 0 0 7px rgba(203, 213, 225, 0.85); }
+    .set-dot.s2 { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.95); }
+    .set-dot.s3 { background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.95); }
+    .set-dot.s4 { background: #22c55e; box-shadow: 0 0 9px rgba(34, 197, 94, 0.95); }
+    .set-dot.s5 { background: #ef4444; box-shadow: 0 0 9px rgba(239, 68, 68, 0.98); }
+    .set-dot.s6 {
+      background: conic-gradient(#ff2e93, #facc15, #4ade80, #38bdf8, #a855f7, #ff2e93);
+      box-shadow: 0 0 0 1.4px #fde047, 0 0 11px rgba(253, 224, 71, 0.95);
+      animation: rainbowPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes rainbowPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1.0); }
+      50%      { transform: scale(1.16); filter: brightness(1.25); }
+    }
+
+    /* ツール行 */
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1.1fr 0.9fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .tool-btn {
+      justify-content: center;
+      align-items: center;
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.3px solid var(--theme-border);
+      background: rgba(20, 8, 34, 0.9);
+      color: #f3e8ff;
+      text-align: center;
+    }
+    .tool-btn.mode-plus {
+      border-color: rgba(74, 222, 128, 0.62);
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.22);
+    }
+    .tool-btn.mode-minus {
+      border-color: var(--red);
+      color: #fecaca;
+      background: rgba(185, 28, 28, 0.35);
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.4);
+    }
+    .tool-btn.reset-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    .tool-btn.reset-btn:active { transform: scale(0.95); }
+
+    /* 巨大ぶどうボタン（機種準拠：緑ぶどう／紫ぶどう動的切替） */
+    .btn-grape {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 16px;
+      border: 2px solid var(--grape-bdr);
+      background: linear-gradient(155deg, var(--grape-bg-1) 0%, var(--grape-bg-2) 68%);
+      padding: 12px 14px 10px;
+      margin-bottom: 8px;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 14px var(--grape-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .gr-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .gr-svg-wrap {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+    }
+    .gr-title { font-size: 16px; font-weight: 900; color: #fff; }
+    .gr-prob { font-size: 14.5px; font-weight: 900; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .gr-cnt {
+      font-size: 36px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      padding-top: 12px;
+      text-shadow: 0 2px 10px var(--grape-glow);
+    }
+
+    /* 2x2 ボーナスグリッド */
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .btn-bonus {
+      min-height: 82px;
+      border-radius: 14px;
+      padding: 24px 11px 9px;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    }
+    .b-bsolo { background: linear-gradient(155deg, rgba(255, 46, 147, 0.34), rgba(32, 8, 42, 0.96)); border: 1.6px solid rgba(255, 92, 179, 0.78); }
+    .b-bch   { background: linear-gradient(155deg, rgba(236, 72, 153, 0.24), rgba(32, 8, 42, 0.96)); border: 1.6px solid rgba(244, 114, 182, 0.58); }
+    .b-rsolo { background: linear-gradient(155deg, rgba(56, 189, 248, 0.26), rgba(18, 12, 42, 0.96)); border: 1.6px solid rgba(56, 189, 248, 0.72); }
+    .b-rch   { background: linear-gradient(155deg, rgba(168, 85, 247, 0.28), rgba(22, 10, 42, 0.96)); border: 1.6px solid rgba(192, 132, 252, 0.65); }
+    .b-top { display: flex; justify-content: space-between; align-items: baseline; width: 100%; }
+    .b-nm { font-size: 12.5px; font-weight: 900; color: #fff; }
+    .b-cnt { font-size: 24px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+    .b-pr { font-size: 11.5px; font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+    /* チェリー補助行 */
+    .btn-cherry {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      padding: 10px 64px 10px 14px;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(24, 8, 36, 0.95));
+      border: 1.3px solid rgba(248, 113, 113, 0.52);
+      color: #fecaca;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .btn-cherry .set-pill {
+      top: 50%;
+      transform: translateY(-50%);
+      right: 8px;
+    }
+
+    /* 投資額カウンター（50枚＝¥1,000＝1カウント） */
+    .inv-card {
+      background: linear-gradient(180deg, var(--theme-surface), var(--theme-surface-2));
+      border: 1.3px solid var(--theme-border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .inv-card.warn-10k {
+      border-color: rgba(253, 224, 71, 0.82);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.25);
+    }
+    .inv-card.warn-15k {
+      border-color: #fb7185;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.38);
+    }
+    .inv-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .inv-lbl {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--sub);
+    }
+    .inv-val-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .inv-amt {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.25s ease;
+    }
+    .inv-card.warn-10k .inv-amt { color: var(--gold); }
+    .inv-card.warn-15k .inv-amt { color: #fb7185; text-shadow: 0 0 8px rgba(251, 113, 133, 0.55); }
+    .inv-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .inv-btns {
+      display: grid;
+      grid-template-columns: 0.75fr 1.65fr;
+      gap: 7px;
+    }
+    .inv-btn {
+      justify-content: center;
+      align-items: center;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 6px 8px;
+    }
+    .inv-btn-minus {
+      background: rgba(185, 28, 28, 0.24);
+      border: 1.3px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+    .inv-btn-plus {
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.22), rgba(245, 158, 11, 0.14));
+      border: 1.4px solid rgba(253, 224, 71, 0.72);
+      color: var(--gold);
+    }
+
+    /* 設定ドット凡例1行 */
+    .dot-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(10, 4, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--sub);
+      flex-wrap: wrap;
+    }
+    .dl-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .dl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .pre-banner {
+      display: none;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pre-banner.show { display: flex; }
+    .pre-clr {
+      background: rgba(248, 113, 113, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* ===== Tab 2: 設定推測 ===== */
+    .scope-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .scope-btn {
+      background: rgba(20, 8, 34, 0.9);
+      border: 1.2px solid var(--theme-border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      border-color: var(--theme-accent);
+      background: var(--theme-glow);
+      color: #fff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .kpi-card {
+      background: linear-gradient(180deg, var(--theme-surface), var(--theme-surface-2));
+      border: 1.2px solid var(--theme-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      transition: border-color 0.35s ease;
+    }
+    .kpi-card.gold { border-color: rgba(253, 224, 71, 0.65); }
+    .kpi-k { font-size: 10px; font-weight: 800; color: var(--sub); }
+    .kpi-v { font-size: 21px; font-weight: 900; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-card.gold .kpi-v { color: var(--gold); }
+
+    .bayes-inv-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(14, 6, 24, 0.88);
+      border: 1.2px solid var(--theme-border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 9px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .bayes-inv-bar.warn-10k { border-color: rgba(253, 224, 71, 0.75); color: var(--gold); }
+    .bayes-inv-bar.warn-15k { border-color: #fb7185; color: #fb7185; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 52px;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+    .bar-lbl { font-size: 12px; font-weight: 900; color: var(--sub); }
+    .bar-trk {
+      height: 18px;
+      background: rgba(8, 3, 16, 0.85);
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.22s ease;
+    }
+    .bf-1, .bf-2, .bf-3 { background: linear-gradient(90deg, #475569, #64748b); }
+    .bf-4 { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .bf-5 { background: linear-gradient(90deg, #dc2626, #f87171); }
+    .bf-6 { background: linear-gradient(90deg, #ff2e93, #fde047, #38bdf8); }
+    .bar-pct {
+      font-size: 12px;
+      font-weight: 900;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .spec-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .spec-tbl th, .spec-tbl td {
+      padding: 5px 2px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .spec-tbl th {
+      color: var(--sub);
+      font-weight: 800;
+      background: rgba(8, 3, 16, 0.65);
+    }
+    .spec-tbl td:first-child {
+      text-align: left;
+      font-weight: 800;
+      color: #fff;
+      padding-left: 4px;
+    }
+    .spec-tbl .col-act {
+      color: var(--gold);
+      font-weight: 900;
+      background: rgba(253, 224, 71, 0.08);
+    }
+    .spec-tbl .near {
+      background: var(--theme-glow);
+      color: #fff;
+      font-weight: 900;
+      border-radius: 4px;
+    }
+
+    /* ===== Tab 3: 後ヅモAI ===== */
+    .api-acc-btn {
+      width: 100%;
+      background: rgba(8, 3, 16, 0.72);
+      border: 1px solid var(--theme-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .api-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+    .api-badge.ok { background: rgba(21, 128, 61, 0.35); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.6); }
+    .api-badge.ng { background: rgba(185, 28, 28, 0.35); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.6); }
+    .api-body { display: none; margin-top: 8px; }
+    .api-body.open { display: block; }
+    .api-row { display: flex; gap: 6px; }
+    .api-inp {
+      flex: 1;
+      background: #0a0312;
+      border: 1.2px solid var(--theme-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+    .api-save {
+      background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2));
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .cam-btn {
+      background: linear-gradient(135deg, var(--theme-glow), rgba(18, 6, 32, 0.92));
+      border: 1.4px solid var(--theme-border-hi);
+      border-radius: 11px;
+      padding: 10px 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+    }
+    .cam-btn:active { transform: scale(0.95); }
+
+    .ai-preview-wrap { display: none; margin-top: 8px; text-align: center; }
+    .ai-preview-wrap.show { display: block; }
+    .ai-preview-img { max-width: 100%; max-height: 150px; border-radius: 9px; border: 1.2px solid var(--theme-border); }
+    .ai-status { margin-top: 6px; font-size: 11.5px; font-weight: 800; color: var(--gold); }
+    .hint-switch {
+      display: none;
+      margin-top: 7px;
+      width: 100%;
+      background: rgba(253, 224, 71, 0.16);
+      border: 1.3px solid var(--gold);
+      color: var(--gold);
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .hint-switch.show { display: block; }
+
+    .af-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .af-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .af-box {
+      background: rgba(8, 3, 16, 0.78);
+      border: 1.2px solid var(--theme-border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .af-box.ai-hit {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+    }
+    .af-inp {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .judge-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      border: 1.6px solid var(--theme-border);
+      background: rgba(16, 6, 28, 0.92);
+    }
+    .judge-box.go   { border-color: var(--green); background: rgba(20, 83, 45, 0.28); }
+    .judge-box.mid  { border-color: var(--gold);  background: rgba(113, 63, 18, 0.26); }
+    .judge-box.stop { border-color: var(--red);   background: rgba(127, 29, 29, 0.28); }
+    .judge-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .judge-badge { font-size: 16px; font-weight: 900; }
+    .judge-box.go .judge-badge { color: var(--green); }
+    .judge-box.mid .judge-badge { color: var(--gold); }
+    .judge-box.stop .judge-badge { color: var(--red); }
+    .judge-list { list-style: none; font-size: 11.5px; line-height: 1.6; color: #f3e8ff; }
+    .judge-list li::before { content: "・"; color: var(--theme-accent); font-weight: 900; }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--theme-glow);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .primary-btn:active { transform: scale(0.97); }
+
+    /* ===== Fixed Bottom Tab Bar ===== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(10, 4, 18, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--theme-border-hi);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 50;
+      transition: border-color 0.35s ease;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tab-btn .ti { font-size: 19px; line-height: 1; }
+    .tab-btn.active {
+      color: var(--gold);
+      background: radial-gradient(circle at 50% 0%, var(--theme-glow), transparent 74%);
+    }
+
+    /* ===== Inline Modal & Toast ===== */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 1, 14, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #1a092c;
+      border: 1.6px solid var(--theme-accent);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.7);
+    }
+    .modal-t { font-size: 16px; font-weight: 900; color: var(--gold); margin-bottom: 8px; }
+    .modal-p { font-size: 12.5px; color: var(--sub); line-height: 1.55; margin-bottom: 14px; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .m-btn {
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      border: 1.2px solid var(--theme-border);
+      background: #0d0318;
+      color: #fff;
+      cursor: pointer;
+    }
+    .m-btn.ok { background: #dc2626; border-color: var(--red); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + 14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(18, 6, 32, 0.96);
+      border: 1.3px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ===== Fixed Header ===== -->
+    <header class="hdr">
+      <div class="hdr-top">
+        <div class="hdr-title-wrap">
+          <span class="theme-dot" id="hdrThemeDot"></span>
+          <div class="hdr-title">JUGGLER PRO｜小役＆AI後ヅモ</div>
+        </div>
+        <div class="hdr-toggles">
+          <button type="button" class="tog-btn on" id="btnSound">🔊 音ON</button>
+          <button type="button" class="tog-btn on" id="btnHaptic">📳 振動ON</button>
+        </div>
+      </div>
+      <div class="hdr-selects">
+        <div class="sel-wrap">
+          <span class="sel-dot"></span>
+          <select class="hdr-sel" id="selMachine" aria-label="機種選択"></select>
+        </div>
+        <select class="hdr-sel phase" id="selPhase" aria-label="新4フェーズ選択">
+          <option value="S">S・ジャグ強</option>
+          <option value="A">A・強翌余韻</option>
+          <option value="B">B・中休み</option>
+          <option value="X">X・翌強前日</option>
+          <option value="flat">フラット(均等)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- ===== TAB 1: カウント ===== -->
+    <section class="panel active" id="panel-count">
+      <div class="pre-banner" id="preBanner">
+        <span id="preBannerTxt">前任データ引継中</span>
+        <button type="button" class="pre-clr" id="btnClearPre">前任解除</button>
+      </div>
+
+      <div class="card">
+        <div class="g-grid">
+          <div class="g-box">
+            <div class="g-lbl">開始G</div>
+            <input type="number" inputmode="numeric" class="g-inp" id="inpStartG" min="0" placeholder="0" />
+          </div>
+          <div class="g-box">
+            <div class="g-lbl">現在G</div>
+            <input type="number" inputmode="numeric" class="g-inp" id="inpCurG" min="0" placeholder="0" />
+          </div>
+          <div class="g-box">
+            <div class="g-lbl">個人G数</div>
+            <div class="g-val" id="dispMyG">0G</div>
+          </div>
+        </div>
+        <div class="g-step-row">
+          <button type="button" class="g-step-btn" data-gstep="100">+100</button>
+          <button type="button" class="g-step-btn" data-gstep="50">+50</button>
+          <button type="button" class="g-step-btn" data-gstep="10">+10</button>
+          <button type="button" class="g-step-btn" data-gstep="-10">-10</button>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="ms-item"><div class="ms-k">合算</div><div class="ms-v" id="msComb">—</div></div>
+        <div class="ms-item"><div class="ms-k">BIG</div><div class="ms-v" id="msBig">—</div></div>
+        <div class="ms-item"><div class="ms-k">REG</div><div class="ms-v" id="msReg">—</div></div>
+        <div class="ms-item"><div class="ms-k">ぶどう</div><div class="ms-v" id="msGrape">—</div></div>
+        <div class="ms-item hi"><div class="ms-k" id="msBestK">最有力</div><div class="ms-v" id="msBestV">—</div></div>
+      </div>
+
+      <!-- ツール行 -->
+      <div class="tool-row">
+        <label class="cnt-btn tool-btn mode-plus" id="lblMode">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <span id="txtMode">＋ 加算中</span>
+        </label>
+        <label class="cnt-btn tool-btn" id="lblUndo">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <span id="txtUndo">↶ 戻す(0)</span>
+        </label>
+        <button type="button" class="tool-btn reset-btn" id="btnReset">🗑 リセット</button>
+      </div>
+
+      <!-- 巨大ぶどうボタン（機種準拠SVGアイコン＋設定ドット） -->
+      <label class="cnt-btn btn-grape" id="lblGrape">
+        <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+        <div class="set-pill"><span class="set-dot s0" id="dotGrape"></span><span class="set-txt" id="txtDotGrape">—</span></div>
+        <div class="gr-left">
+          <div class="gr-svg-wrap" id="grapeSvgWrap"></div>
+          <div>
+            <div class="gr-title" id="grapeTitle">ぶどう</div>
+            <div class="gr-prob" id="dispGrapeProb">1 / —</div>
+          </div>
+        </div>
+        <div class="gr-cnt" id="cntGrape">0</div>
+      </label>
+
+      <!-- 2x2 ボーナスグリッド -->
+      <div class="bonus-grid">
+        <label class="cnt-btn btn-bonus b-bsolo" id="lblBigSolo">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <div class="set-pill"><span class="set-dot s0" id="dotBigSolo"></span><span class="set-txt" id="txtDotBigSolo">—</span></div>
+          <div class="b-top"><span class="b-nm">🤡 単独BIG</span><span class="b-cnt" id="cntBigSolo">0</span></div>
+          <div class="b-pr" id="prBigSolo">1 / —</div>
+        </label>
+        <label class="cnt-btn btn-bonus b-bch" id="lblBigCh">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <div class="set-pill"><span class="set-dot s0" id="dotBigCh"></span><span class="set-txt" id="txtDotBigCh">—</span></div>
+          <div class="b-top"><span class="b-nm">🍒 重複BIG</span><span class="b-cnt" id="cntBigCh">0</span></div>
+          <div class="b-pr" id="prBigCh">1 / —</div>
+        </label>
+        <label class="cnt-btn btn-bonus b-rsolo" id="lblRegSolo">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <div class="set-pill"><span class="set-dot s0" id="dotRegSolo"></span><span class="set-txt" id="txtDotRegSolo">—</span></div>
+          <div class="b-top"><span class="b-nm">🔴 単独REG</span><span class="b-cnt" id="cntRegSolo">0</span></div>
+          <div class="b-pr" id="prRegSolo">1 / —</div>
+        </label>
+        <label class="cnt-btn btn-bonus b-rch" id="lblRegCh">
+          <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+          <div class="set-pill"><span class="set-dot s0" id="dotRegCh"></span><span class="set-txt" id="txtDotRegCh">—</span></div>
+          <div class="b-top"><span class="b-nm">🍒 重複REG</span><span class="b-cnt" id="cntRegCh">0</span></div>
+          <div class="b-pr" id="prRegCh">1 / —</div>
+        </label>
+      </div>
+
+      <!-- チェリー -->
+      <label class="cnt-btn btn-cherry" id="lblCherry">
+        <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+        <div class="set-pill"><span class="set-dot s0" id="dotCherry"></span><span class="set-txt" id="txtDotCherry">—</span></div>
+        <span style="font-size:13px;font-weight:900;">🍒 チェリー</span>
+        <span style="font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;" id="dispCherry">0回 (1/—)</span>
+      </label>
+
+      <!-- 投資額カウンター（50枚＝¥1,000＝1カウント） -->
+      <div class="inv-card" id="invCard">
+        <div class="inv-top">
+          <span class="inv-lbl">💴 投資額</span>
+          <div class="inv-val-wrap">
+            <span class="inv-amt" id="dispInvAmt">¥0</span>
+            <span class="inv-sub" id="dispInvSub">0本 / 0枚</span>
+          </div>
+        </div>
+        <div class="inv-btns">
+          <label class="cnt-btn inv-btn inv-btn-minus" id="lblInvMinus">
+            <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+            <span>−</span>
+          </label>
+          <label class="cnt-btn inv-btn inv-btn-plus" id="lblInvPlus">
+            <input type="checkbox" switch class="haptic-sw" tabindex="-1" aria-hidden="true" />
+            <span>+¥1,000（50枚）</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 設定ドットカラー凡例 -->
+      <div class="dot-legend">
+        <span class="dl-item"><span class="dl-dot" style="background:#cbd5e1;"></span>設1</span>
+        <span class="dl-item"><span class="dl-dot" style="background:#3b82f6;"></span>設2</span>
+        <span class="dl-item"><span class="dl-dot" style="background:#facc15;"></span>設3</span>
+        <span class="dl-item"><span class="dl-dot" style="background:#22c55e;"></span>設4</span>
+        <span class="dl-item"><span class="dl-dot" style="background:#ef4444;"></span>設5</span>
+        <span class="dl-item"><span class="dl-dot" style="background:conic-gradient(#ff2e93,#facc15,#4ade80,#38bdf8,#a855f7,#ff2e93);box-shadow:0 0 0 1px #fde047;"></span>設6</span>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: 設定推測 ===== -->
+    <section class="panel" id="panel-bayes">
+      <div class="scope-row" id="scopeRow">
+        <button type="button" class="scope-btn active" id="btnScopeAll">合算（前任＋個人）</button>
+        <button type="button" class="scope-btn" id="btnScopeMine">個人データのみ</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card gold"><div class="kpi-k">最有力設定</div><div class="kpi-v" id="kpiBest">—</div></div>
+        <div class="kpi-card"><div class="kpi-k">設定4以上率</div><div class="kpi-v" id="kpiS4p">—</div></div>
+        <div class="kpi-card"><div class="kpi-k">設定5・6率</div><div class="kpi-v" id="kpiS56">—</div></div>
+        <div class="kpi-card gold"><div class="kpi-k">期待機械割</div><div class="kpi-v" id="kpiPayout">—</div></div>
+      </div>
+
+      <div class="bayes-inv-bar" id="bayesInvBar">
+        <span>💴 現在投資額</span>
+        <span id="bayesInvVal">¥0（0本 / 0枚）</span>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <span>実測 vs 設定1〜6 理論値比較</span>
+          <span class="card-sub">色枠＝最近傍</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="spec-tbl" id="specTbl"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: 後ヅモAI ===== -->
+    <section class="panel" id="panel-after">
+      <div class="card">
+        <div class="card-hdr">
+          <span>🤖 AI画像読み取り（Gemini 2.5 Flash）</span>
+        </div>
+        <button type="button" class="api-acc-btn" id="btnApiAcc">
+          <span>🔑 Gemini APIキー設定</span>
+          <span class="api-badge ng" id="apiBadge">未設定</span>
+        </button>
+        <div class="api-body" id="apiBody">
+          <div class="api-row">
+            <input type="password" class="api-inp" id="inpApiKey" placeholder="AIza... を貼り付け" />
+            <button type="button" class="api-save" id="btnSaveApi">保存</button>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:5px;">
+            ※キーはこの端末のlocalStorageのみに保存されます。
+          </div>
+        </div>
+
+        <input type="file" accept="image/*" capture="environment" id="fileCam" style="display:none;" />
+        <input type="file" accept="image/*" id="fileLib" style="display:none;" />
+        <div class="cam-grid">
+          <button type="button" class="cam-btn" id="btnCam">📷 データランプ撮影</button>
+          <button type="button" class="cam-btn" id="btnLib">🖼️ 写真・スクショ選択</button>
+        </div>
+
+        <div class="ai-preview-wrap" id="aiPreviewWrap">
+          <img class="ai-preview-img" id="aiPreviewImg" alt="preview" />
+          <div class="ai-status" id="aiStatus"></div>
+        </div>
+        <button type="button" class="hint-switch" id="btnHintSwitch"></button>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <span>空き台データ入力＆即判別</span>
+          <span class="card-sub" id="afUnitDisp"></span>
+        </div>
+        <div class="af-grid">
+          <div class="af-box" id="boxAfG"><div class="g-lbl">累計G</div><input type="number" inputmode="numeric" class="af-inp" id="afG" min="0" placeholder="4500" /></div>
+          <div class="af-box" id="boxAfB"><div class="g-lbl">BIG</div><input type="number" inputmode="numeric" class="af-inp" id="afB" min="0" placeholder="18" /></div>
+          <div class="af-box" id="boxAfR"><div class="g-lbl">REG</div><input type="number" inputmode="numeric" class="af-inp" id="afR" min="0" placeholder="16" /></div>
+        </div>
+        <div class="af-grid-2">
+          <div class="af-box" id="boxAfCur"><div class="g-lbl">現在G（任意）</div><input type="number" inputmode="numeric" class="af-inp" id="afCur" min="0" placeholder="250" /></div>
+          <div class="af-box" id="boxAfDiff"><div class="g-lbl">現在差枚（任意・逆算用）</div><input type="number" inputmode="numeric" class="af-inp" id="afDiff" placeholder="+850" /></div>
+        </div>
+      </div>
+
+      <div class="judge-box" id="judgeBox">
+        <div class="judge-head">
+          <span class="judge-badge" id="judgeBadge">データ入力待ち</span>
+          <span class="card-sub" id="judgeRevGrape">逆算ぶどう: —</span>
+        </div>
+        <ul class="judge-list" id="judgeList">
+          <li>累計G・BIG・REGを入力するか、写真から読み取ってください。</li>
+        </ul>
+      </div>
+
+      <button type="button" class="primary-btn" id="btnSit">🎰 この台に座る（カウンターへ引き継ぎ）</button>
+    </section>
+
+    <!-- ===== Fixed Bottom Tab Bar ===== -->
+    <nav class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="count"><span class="ti">🎰</span><span>カウント</span></button>
+      <button type="button" class="tab-btn" data-tab="bayes"><span class="ti">📊</span><span>設定推測</span></button>
+      <button type="button" class="tab-btn" data-tab="after"><span class="ti">🔍</span><span>後ヅモAI</span></button>
+    </nav>
+  </div>
+
+  <!-- ===== Reset Confirm Modal ===== -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal-card">
+      <div class="modal-t">データをリセットしますか？</div>
+      <div class="modal-p">現在のカウント・G数・前任者データをすべて0に戻します。（機種・フェーズ・APIキー設定は保持されます）</div>
+      <div class="modal-btns">
+        <button type="button" class="m-btn" id="btnModalCancel">キャンセル</button>
+        <button type="button" class="m-btn ok" id="btnModalOk">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         1. 6機種スペック・機種テーマカラー・実機ぶどうカラー
+         ============================================================ */
+      const MACHINES = {
+        my6: {
+          name: "マイジャグラーVI", short: "マイ6", grapeColor: "green",
+          theme: {
+            accent: "#e879f9", accent2: "#a855f7",
+            bgTop: "#240938", bgBase: "#0a0312",
+            surface: "rgba(36, 11, 58, 0.92)", surface2: "rgba(18, 5, 32, 0.96)",
+            border: "rgba(232, 121, 249, 0.34)", borderHi: "rgba(232, 121, 249, 0.72)",
+            glow: "rgba(232, 121, 249, 0.45)"
+          },
+          bigPay: 240, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [273.1, 270.8, 266.4, 254.0, 240.1, 229.1],
+          bigSolo: [385.5, 381.0, 376.6, 360.1, 341.3, 327.7],
+          bigCh:   [936.2, 936.2, 910.2, 862.3, 809.1, 762.0],
+          reg:     [409.6, 385.5, 336.1, 290.0, 268.6, 229.1],
+          regSolo: [655.4, 595.8, 496.5, 404.5, 390.1, 327.7],
+          regCh:   [1092.3, 1092.3, 1040.3, 1024.0, 862.3, 762.0],
+          grape:   [5.90, 5.85, 5.80, 5.78, 5.76, 5.66],
+          cherry:  [38.0, 37.5, 37.0, 36.6, 36.1, 35.6],
+          payout:  [97.0, 98.0, 99.9, 102.8, 105.3, 109.4]
+        },
+        my5: {
+          name: "マイジャグラーV", short: "マイ5", grapeColor: "green",
+          theme: {
+            accent: "#60a5fa", accent2: "#2563eb",
+            bgTop: "#091d3d", bgBase: "#040914",
+            surface: "rgba(13, 31, 64, 0.92)", surface2: "rgba(7, 16, 36, 0.96)",
+            border: "rgba(96, 165, 250, 0.34)", borderHi: "rgba(96, 165, 250, 0.74)",
+            glow: "rgba(59, 130, 246, 0.45)"
+          },
+          bigPay: 240, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [273.1, 270.8, 266.4, 254.0, 240.1, 229.1],
+          bigSolo: [385.5, 381.0, 376.6, 360.1, 341.3, 327.7],
+          bigCh:   [936.2, 936.2, 910.2, 862.3, 809.1, 762.0],
+          reg:     [409.6, 385.5, 336.1, 290.0, 268.6, 229.1],
+          regSolo: [655.4, 595.8, 496.5, 404.5, 390.1, 327.7],
+          regCh:   [1092.3, 1092.3, 1040.3, 1024.0, 862.3, 762.0],
+          grape:   [5.90, 5.85, 5.80, 5.78, 5.76, 5.66],
+          cherry:  [38.0, 37.5, 37.0, 36.6, 36.1, 35.6],
+          payout:  [97.0, 98.0, 99.9, 102.8, 105.3, 109.4]
+        },
+        go3: {
+          name: "ゴーゴージャグラー3", short: "ゴー3", grapeColor: "green",
+          theme: {
+            accent: "#ff8cd4", accent2: "#ec4899",
+            bgTop: "#300a25", bgBase: "#12030e",
+            surface: "rgba(52, 14, 42, 0.92)", surface2: "rgba(26, 6, 22, 0.96)",
+            border: "rgba(255, 140, 212, 0.36)", borderHi: "rgba(255, 140, 212, 0.76)",
+            glow: "rgba(236, 72, 153, 0.46)"
+          },
+          bigPay: 240, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [259.0, 258.0, 257.0, 254.0, 247.3, 234.9],
+          bigSolo: [360.1, 358.1, 356.2, 352.3, 344.9, 327.7],
+          bigCh:   [923.0, 923.0, 923.0, 910.2, 873.8, 829.6],
+          reg:     [354.2, 332.7, 306.2, 268.6, 247.3, 234.9],
+          regSolo: [504.1, 468.1, 420.1, 368.2, 341.3, 332.7],
+          regCh:   [1191.6, 1149.8, 1129.9, 993.0, 897.8, 799.2],
+          grape:   [6.25, 6.20, 6.15, 6.07, 6.00, 5.92],
+          cherry:  [36.4, 35.8, 35.2, 34.5, 33.8, 33.2],
+          payout:  [97.2, 98.2, 99.4, 101.4, 103.8, 106.5]
+        },
+        aim: {
+          name: "ネオアイムジャグラーEX", short: "アイム", grapeColor: "green",
+          theme: {
+            accent: "#ef233c", accent2: "#dc2626",
+            bgTop: "#33080d", bgBase: "#120305",
+            surface: "rgba(56, 11, 17, 0.92)", surface2: "rgba(28, 5, 9, 0.96)",
+            border: "rgba(239, 35, 60, 0.38)", borderHi: "rgba(239, 35, 60, 0.78)",
+            glow: "rgba(239, 35, 60, 0.48)"
+          },
+          bigPay: 252, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [273.1, 269.7, 269.7, 259.0, 259.0, 255.0],
+          bigSolo: [390.1, 385.5, 385.5, 370.3, 370.3, 364.1],
+          bigCh:   [910.2, 897.8, 897.8, 862.3, 862.3, 851.1],
+          reg:     [439.8, 399.6, 331.0, 315.1, 255.0, 255.0],
+          regSolo: [630.2, 574.9, 474.9, 448.9, 364.1, 364.1],
+          regCh:   [1456.4, 1310.7, 1092.3, 1057.0, 851.1, 851.1],
+          grape:   [6.02, 6.02, 6.02, 6.02, 6.02, 5.78],
+          cherry:  [35.6, 35.6, 35.6, 35.6, 35.6, 35.6],
+          payout:  [97.0, 98.0, 99.5, 101.1, 103.3, 105.5]
+        },
+        happy: {
+          name: "ハッピージャグラーVIII", short: "ハピ", grapeColor: "purple",
+          theme: {
+            accent: "#4ade80", accent2: "#facc15",
+            bgTop: "#08291b", bgBase: "#03110b",
+            surface: "rgba(11, 46, 31, 0.92)", surface2: "rgba(5, 24, 16, 0.96)",
+            border: "rgba(74, 222, 128, 0.36)", borderHi: "rgba(74, 222, 128, 0.76)",
+            glow: "rgba(74, 222, 128, 0.42)"
+          },
+          bigPay: 240, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [273.1, 270.8, 263.2, 254.0, 239.2, 226.0],
+          bigSolo: [381.0, 376.6, 366.1, 352.3, 332.7, 315.1],
+          bigCh:   [963.8, 963.8, 936.2, 910.2, 851.1, 799.2],
+          reg:     [397.2, 362.1, 332.7, 300.6, 273.1, 256.0],
+          regSolo: [636.3, 574.9, 512.0, 455.1, 409.6, 381.0],
+          regCh:   [1057.0, 978.1, 949.8, 885.6, 819.2, 780.2],
+          grape:   [6.04, 6.01, 5.98, 5.84, 5.81, 5.79],
+          cherry:  [64.2, 62.8, 61.4, 60.0, 58.5, 57.0],
+          payout:  [97.0, 98.1, 99.9, 102.9, 105.8, 108.4]
+        },
+        fk2: {
+          name: "ファンキージャグラー2", short: "FK2", grapeColor: "purple",
+          theme: {
+            accent: "#c084fc", accent2: "#94a3b8",
+            bgTop: "#1e1133", bgBase: "#090612",
+            surface: "rgba(33, 20, 56, 0.92)", surface2: "rgba(16, 10, 28, 0.96)",
+            border: "rgba(192, 132, 252, 0.36)", borderHi: "rgba(192, 132, 252, 0.74)",
+            glow: "rgba(192, 132, 252, 0.44)"
+          },
+          bigPay: 240, regPay: 96, grapePay: 8, cherryPay: 2, replayRate: 7.3,
+          big:     [266.4, 259.0, 256.0, 249.2, 240.1, 219.9],
+          bigSolo: [372.4, 362.1, 358.1, 348.6, 336.1, 306.2],
+          bigCh:   [936.2, 910.2, 897.8, 873.8, 840.2, 780.2],
+          reg:     [439.8, 407.1, 356.2, 322.8, 299.3, 262.1],
+          regSolo: [630.2, 585.1, 512.0, 461.5, 425.6, 372.4],
+          regCh:   [1456.4, 1337.5, 1170.3, 1074.4, 1008.2, 885.6],
+          grape:   [5.94, 5.91, 5.88, 5.82, 5.76, 5.67],
+          cherry:  [35.6, 35.4, 35.2, 35.0, 34.7, 34.5],
+          payout:  [97.0, 98.5, 99.8, 102.0, 104.3, 109.0]
+        }
+      };
+
+      const PHASES = {
+        S:    { name: "S・ジャグ強",   prior: [0.16, 0.22, 0.28, 0.16, 0.11, 0.07] },
+        A:    { name: "A・強翌余韻",   prior: [0.22, 0.24, 0.35, 0.13, 0.04, 0.02] },
+        B:    { name: "B・中休み",     prior: [0.34, 0.26, 0.22, 0.12, 0.04, 0.02] },
+        X:    { name: "X・翌強前日",   prior: [0.32, 0.26, 0.26, 0.11, 0.03, 0.02] },
+        flat: { name: "フラット(均等)", prior: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6] }
+      };
+
+      const LS_STATE = "jug_pro_v2_state";
+      const LS_API   = "jug_pro_v2_gemini_key";
+
+      function defaultState() {
+        return {
+          machine: "my6",
+          phase: "S",
+          sound: true,
+          haptic: true,
+          minusMode: false,
+          startG: 0,
+          curG: 0,
+          preG: 0,
+          preB: 0,
+          preR: 0,
+          grape: 0,
+          bigSolo: 0,
+          bigCh: 0,
+          regSolo: 0,
+          regCh: 0,
+          cherry: 0,
+          invest: 0,
+          bayesScope: "all",
+          afG: "",
+          afB: "",
+          afR: "",
+          afCur: "",
+          afDiff: "",
+          afUnit: ""
+        };
+      }
+
+      let state = defaultState();
+      let undoStack = [];
+      let audioCtx = null;
+      let toastTimer = null;
+      let pendingHintKey = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(LS_STATE);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = Object.assign(defaultState(), parsed);
+              if (!MACHINES[state.machine]) state.machine = "my6";
+              if (!PHASES[state.phase]) state.phase = "S";
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try { localStorage.setItem(LS_STATE, JSON.stringify(state)); } catch (e) {}
+      }
+      function getApiKey() {
+        try { return (localStorage.getItem(LS_API) || "").trim(); } catch (e) { return ""; }
+      }
+      function setApiKey(k) {
+        try { localStorage.setItem(LS_API, k.trim()); } catch (e) {}
+      }
+
+      /* ============================================================
+         2. 機種テーマカラー ＆ ぶどうSVGアイコン動的適用
+         ============================================================ */
+      function buildGrapeSvg(colorMode) {
+        const isGreen = (colorMode === "green");
+        const c1 = isGreen ? "#d9f99d" : "#f0abfc";
+        const c2 = isGreen ? "#4ade80" : "#a855f7";
+        const c3 = isGreen ? "#15803d" : "#581c87";
+        const stem = isGreen ? "#84cc16" : "#4ade80";
+        const gid = isGreen ? "grG" : "grP";
+        return `
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+            <defs>
+              <radialGradient id="${gid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="${c1}" />
+                <stop offset="52%" stop-color="${c2}" />
+                <stop offset="100%" stop-color="${c3}" />
+              </radialGradient>
+            </defs>
+            <path d="M24 5 C24 9, 24 11, 24 13" stroke="${stem}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M24 8 C29 5, 34 6, 36 10 C31 11, 27 11, 24 8 Z" fill="${stem}"/>
+            <circle cx="17" cy="18" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+            <circle cx="24" cy="18" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+            <circle cx="31" cy="18" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+            <circle cx="20.5" cy="26.5" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+            <circle cx="27.5" cy="26.5" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+            <circle cx="24" cy="35" r="6.2" fill="url(#${gid})" stroke="rgba(0,0,0,0.35)" stroke-width="0.9"/>
+          </svg>
+        `;
+      }
+
+      function applyMachineTheme() {
+        const m = MACHINES[state.machine];
+        const t = m.theme;
+        const root = document.documentElement.style;
+        root.setProperty("--theme-accent", t.accent);
+        root.setProperty("--theme-accent-2", t.accent2);
+        root.setProperty("--theme-bg-top", t.bgTop);
+        root.setProperty("--theme-bg-base", t.bgBase);
+        root.setProperty("--theme-surface", t.surface);
+        root.setProperty("--theme-surface-2", t.surface2);
+        root.setProperty("--theme-border", t.border);
+        root.setProperty("--theme-border-hi", t.borderHi);
+        root.setProperty("--theme-glow", t.glow);
+
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", t.bgBase);
+
+        if (m.grapeColor === "green") {
+          root.setProperty("--grape-bg-1", "rgba(34, 197, 94, 0.34)");
+          root.setProperty("--grape-bg-2", "rgba(8, 36, 22, 0.96)");
+          root.setProperty("--grape-bdr", "#4ade80");
+          root.setProperty("--grape-glow", "rgba(74, 222, 128, 0.42)");
+        } else {
+          root.setProperty("--grape-bg-1", "rgba(168, 85, 247, 0.36)");
+          root.setProperty("--grape-bg-2", "rgba(28, 8, 46, 0.96)");
+          root.setProperty("--grape-bdr", "#c084fc");
+          root.setProperty("--grape-glow", "rgba(192, 132, 252, 0.44)");
+        }
+        document.getElementById("grapeTitle").textContent = "ぶどう";
+        document.getElementById("grapeSvgWrap").innerHTML = buildGrapeSvg(m.grapeColor);
+      }
+
+      /* ============================================================
+         3. 効果音・視覚フィードバック・トースト
+         ============================================================ */
+      function playTone(freq, dur) {
+        if (!state.sound) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function triggerFeedback(labelEl, popTxt, isMinus, vibMs) {
+        if (state.haptic && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate(vibMs || 18); } catch (e) {}
+        }
+        if (!labelEl) return;
+        labelEl.classList.remove("tap-flash");
+        void labelEl.offsetWidth;
+        labelEl.classList.add("tap-flash");
+        if (popTxt) {
+          const el = document.createElement("span");
+          el.className = "float-pop" + (isMinus ? " minus" : "");
+          el.textContent = popTxt;
+          labelEl.appendChild(el);
+          setTimeout(() => el.remove(), 460);
+        }
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      function syncHapticSwitchAttrs() {
+        document.querySelectorAll(".haptic-sw").forEach((sw) => {
+          if (state.haptic) sw.setAttribute("switch", "");
+          else sw.removeAttribute("switch");
+        });
+      }
+
+      /* ============================================================
+         4. 対数尤度ベース 単体設定ドット判定 ＆ ベイズ設定推測
+         ============================================================ */
+      function fmtDen(g, cnt, dec) {
+        if (!Number.isFinite(g) || !Number.isFinite(cnt) || g <= 0 || cnt <= 0) return "—";
+        return "1/" + (g / cnt).toFixed(dec);
+      }
+
+      function binomLL(k, n, p) {
+        if (n <= 0 || k < 0 || k > n) return 0;
+        const pc = Math.min(0.999999, Math.max(0.000001, p));
+        return k * Math.log(pc) + (n - k) * Math.log(1 - pc);
+      }
+
+      function evalItemSettingDot(k, n, dens) {
+        if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(k) || k < 0) {
+          return { cls: "s0", label: "—" };
+        }
+        // 全設定同一理論値（例：ネオアイムのチェリー）は中立表示
+        const minD = Math.min(...dens);
+        const maxD = Math.max(...dens);
+        if (Math.abs(maxD - minD) < 1e-6) {
+          return { cls: "s0", label: "共通" };
+        }
+        // 実測が設定6より良い／設定1より悪い場合のクリップ含め、対数尤度で最尤集合を算出
+        const lls = dens.map((d) => binomLL(k, n, 1 / d));
+        const maxLL = Math.max(...lls);
+        const bestIdxs = [];
+        lls.forEach((v, idx) => {
+          if (maxLL - v <= 1e-9) bestIdxs.push(idx + 1); // 1..6
+        });
+        const lo = bestIdxs[0];
+        const hi = bestIdxs[bestIdxs.length - 1];
+        if (lo === hi) {
+          return { cls: "s" + lo, label: String(lo) };
+        }
+        // 同率最尤（例：ネオアイムのぶどう 1-5）は下限側カラー＋レンジ表記
+        const rep = lo <= 2 ? 2 : lo;
+        return { cls: "s" + rep, label: `${lo}-${hi}` };
+      }
+
+      function setDotUI(dotId, txtId, res) {
+        const dEl = document.getElementById(dotId);
+        const tEl = document.getElementById(txtId);
+        if (dEl) dEl.className = "set-dot " + res.cls;
+        if (tEl) tEl.textContent = res.label;
+      }
+
+      function calcBayes(params) {
+        const m = MACHINES[state.machine];
+        const prior = PHASES[state.phase].prior;
+        const logPost = [];
+
+        for (let i = 0; i < 6; i++) {
+          let ll = Math.log(prior[i]);
+          if (params.preG > 0) {
+            ll += binomLL(params.preB, params.preG, 1 / m.big[i]);
+            ll += binomLL(params.preR, params.preG, 1 / m.reg[i]);
+          }
+          if (params.myG > 0) {
+            ll += binomLL(params.bigSolo, params.myG, 1 / m.bigSolo[i]);
+            ll += binomLL(params.bigCh,   params.myG, 1 / m.bigCh[i]);
+            ll += binomLL(params.regSolo, params.myG, 1 / m.regSolo[i]);
+            ll += binomLL(params.regCh,   params.myG, 1 / m.regCh[i]);
+            if (params.grape > 0) {
+              ll += binomLL(params.grape, params.myG, 1 / m.grape[i]);
+            }
+            if (params.cherry > 0) {
+              ll += binomLL(params.cherry, params.myG, 1 / m.cherry[i]);
+            }
+          }
+          logPost.push(ll);
+        }
+
+        const maxL = Math.max(...logPost);
+        const exps = logPost.map((v) => Math.exp(v - maxL));
+        const sumE = exps.reduce((a, b) => a + b, 0) || 1;
+        const probs = exps.map((v) => v / sumE);
+
+        let bestIdx = 0;
+        for (let i = 1; i < 6; i++) {
+          if (probs[i] > probs[bestIdx]) bestIdx = i;
+        }
+        const s4p = (probs[3] + probs[4] + probs[5]) * 100;
+        const s56 = (probs[4] + probs[5]) * 100;
+        const expPay = probs.reduce((acc, p, idx) => acc + p * m.payout[idx], 0);
+        return { probs, bestSet: bestIdx + 1, s4p, s56, expPay };
+      }
+
+      function calcReverseGrape(g, b, r, diff) {
+        if (!Number.isFinite(g) || g <= 0 || !Number.isFinite(diff)) return null;
+        const m = MACHINES[state.machine];
+        const chRate = m.cherry[2];
+        const repOut = (3.0 * g) / m.replayRate;
+        const chOut  = (m.cherryPay * g) / chRate;
+        const grapeMedals = diff + 3.0 * g - (b * m.bigPay) - (r * m.regPay) - repOut - chOut;
+        const nGrape = grapeMedals / m.grapePay;
+        if (!Number.isFinite(nGrape) || nGrape <= 0) return null;
+        const den = g / nGrape;
+        if (!Number.isFinite(den) || den < 3.5 || den > 12.0) return null;
+        return den;
+      }
+
+      /* ============================================================
+         5. UIレンダリング
+         ============================================================ */
+      function renderAll() {
+        applyMachineTheme();
+
+        const m = MACHINES[state.machine];
+        const startG = Math.max(0, Number(state.startG) || 0);
+        const curG   = Math.max(0, Number(state.curG) || 0);
+        const myG    = Math.max(0, curG - startG);
+
+        const myB = state.bigSolo + state.bigCh;
+        const myR = state.regSolo + state.regCh;
+        const hasPre = state.preG > 0;
+        const useAll = (state.bayesScope === "all" && hasPre);
+
+        const totG = hasPre ? (state.preG + myG) : myG;
+        const totB = hasPre ? (state.preB + myB) : myB;
+        const totR = hasPre ? (state.preR + myR) : myR;
+
+        // ヘッダー同期
+        document.getElementById("selMachine").value = state.machine;
+        document.getElementById("selPhase").value = state.phase;
+        const bSound = document.getElementById("btnSound");
+        bSound.textContent = state.sound ? "🔊 音ON" : "🔇 音OFF";
+        bSound.className = state.sound ? "tog-btn on" : "tog-btn";
+        const bHap = document.getElementById("btnHaptic");
+        bHap.textContent = state.haptic ? "📳 振動ON" : "📴 振動OFF";
+        bHap.className = state.haptic ? "tog-btn on" : "tog-btn";
+        syncHapticSwitchAttrs();
+
+        // 前任バナー
+        const preBan = document.getElementById("preBanner");
+        if (hasPre) {
+          preBan.classList.add("show");
+          document.getElementById("preBannerTxt").textContent = `前任引継: ${state.preG}G / B${state.preB} / R${state.preR}`;
+        } else {
+          preBan.classList.remove("show");
+        }
+
+        // G数表示
+        document.getElementById("dispMyG").textContent = `${myG}G`;
+        const inpS = document.getElementById("inpStartG");
+        const inpC = document.getElementById("inpCurG");
+        if (document.activeElement !== inpS) inpS.value = startG ? String(startG) : "";
+        if (document.activeElement !== inpC) inpC.value = curG ? String(curG) : "";
+
+        // ベイズ計算
+        const bayesAll = calcBayes({
+          preG: state.preG, preB: state.preB, preR: state.preR,
+          myG, bigSolo: state.bigSolo, bigCh: state.bigCh,
+          regSolo: state.regSolo, regCh: state.regCh,
+          grape: state.grape, cherry: state.cherry
+        });
+        const bayesView = useAll ? bayesAll : calcBayes({
+          preG: 0, preB: 0, preR: 0,
+          myG, bigSolo: state.bigSolo, bigCh: state.bigCh,
+          regSolo: state.regSolo, regCh: state.regCh,
+          grape: state.grape, cherry: state.cherry
+        });
+
+        // ミニ成績バー
+        document.getElementById("msComb").textContent  = fmtDen(totG, totB + totR, 1);
+        document.getElementById("msBig").textContent   = fmtDen(totG, totB, 0);
+        document.getElementById("msReg").textContent   = fmtDen(totG, totR, 0);
+        document.getElementById("msGrape").textContent = fmtDen(myG, state.grape, 2);
+        document.getElementById("msBestK").textContent = `設${bayesAll.bestSet}最有力`;
+        document.getElementById("msBestV").textContent = `④+${bayesAll.s4p.toFixed(0)}%`;
+
+        // ツール行
+        const lblMode = document.getElementById("lblMode");
+        lblMode.className = state.minusMode ? "cnt-btn tool-btn mode-minus" : "cnt-btn tool-btn mode-plus";
+        document.getElementById("txtMode").textContent = state.minusMode ? "− 減算中" : "＋ 加算中";
+        document.getElementById("txtUndo").textContent = `↶ 戻す(${undoStack.length})`;
+
+        // カウントボタン数値＆確率
+        document.getElementById("cntGrape").textContent      = state.grape;
+        document.getElementById("dispGrapeProb").textContent = fmtDen(myG, state.grape, 2);
+        document.getElementById("cntBigSolo").textContent    = state.bigSolo;
+        document.getElementById("prBigSolo").textContent     = fmtDen(myG, state.bigSolo, 0);
+        document.getElementById("cntBigCh").textContent      = state.bigCh;
+        document.getElementById("prBigCh").textContent       = fmtDen(myG, state.bigCh, 0);
+        document.getElementById("cntRegSolo").textContent    = state.regSolo;
+        document.getElementById("prRegSolo").textContent     = fmtDen(myG, state.regSolo, 0);
+        document.getElementById("cntRegCh").textContent      = state.regCh;
+        document.getElementById("prRegCh").textContent       = fmtDen(myG, state.regCh, 0);
+        document.getElementById("dispCherry").textContent    = `${state.cherry}回 (${fmtDen(myG, state.cherry, 1)})`;
+
+        // 全6ボタンの推測設定発光ドット更新
+        setDotUI("dotGrape",   "txtDotGrape",   evalItemSettingDot(state.grape,   myG, m.grape));
+        setDotUI("dotBigSolo", "txtDotBigSolo", evalItemSettingDot(state.bigSolo, myG, m.bigSolo));
+        setDotUI("dotBigCh",   "txtDotBigCh",   evalItemSettingDot(state.bigCh,   myG, m.bigCh));
+        setDotUI("dotRegSolo", "txtDotRegSolo", evalItemSettingDot(state.regSolo, myG, m.regSolo));
+        setDotUI("dotRegCh",   "txtDotRegCh",   evalItemSettingDot(state.regCh,   myG, m.regCh));
+        setDotUI("dotCherry",  "txtDotCherry",  evalItemSettingDot(state.cherry,  myG, m.cherry));
+
+        // 投資額カウンター更新（50枚＝¥1,000＝1カウント）
+        const invCnt = Math.max(0, Number(state.invest) || 0);
+        const invYen = invCnt * 1000;
+        const invMedals = invCnt * 50;
+        const invWarnCls = invYen >= 15000 ? " warn-15k" : (invYen >= 10000 ? " warn-10k" : "");
+        document.getElementById("invCard").className = "inv-card" + invWarnCls;
+        document.getElementById("dispInvAmt").textContent = "¥" + invYen.toLocaleString();
+        document.getElementById("dispInvSub").textContent = `${invCnt}本 / ${invMedals}枚`;
+        document.getElementById("bayesInvBar").className = "bayes-inv-bar" + invWarnCls;
+        document.getElementById("bayesInvVal").textContent = `¥${invYen.toLocaleString()}（${invCnt}本 / ${invMedals}枚）`;
+
+        // ===== TAB 2: 設定推測 =====
+        document.getElementById("scopeRow").style.display = hasPre ? "grid" : "none";
+        document.getElementById("btnScopeAll").className  = state.bayesScope === "all" ? "scope-btn active" : "scope-btn";
+        document.getElementById("btnScopeMine").className = state.bayesScope === "mine" ? "scope-btn active" : "scope-btn";
+
+        document.getElementById("kpiBest").textContent   = `設定${bayesView.bestSet}`;
+        document.getElementById("kpiS4p").textContent    = `${bayesView.s4p.toFixed(1)}%`;
+        document.getElementById("kpiS56").textContent    = `${bayesView.s56.toFixed(1)}%`;
+        document.getElementById("kpiPayout").textContent = `${bayesView.expPay.toFixed(2)}%`;
+        document.getElementById("bayesPhaseLbl").textContent = `事前: ${PHASES[state.phase].name}`;
+
+        document.getElementById("bayesBars").innerHTML = bayesView.probs.map((p, idx) => {
+          const pct = (p * 100).toFixed(1);
+          return `<div class="bar-row">
+            <div class="bar-lbl">設定${idx + 1}</div>
+            <div class="bar-trk"><div class="bar-fill bf-${idx + 1}" style="width:${Math.min(100, p * 100).toFixed(1)}%"></div></div>
+            <div class="bar-pct">${pct}%</div>
+          </div>`;
+        }).join("");
+
+        // 実測 vs 理論値比較テーブル
+        const viewG = useAll ? totG : myG;
+        const viewB = useAll ? totB : myB;
+        const viewR = useAll ? totR : myR;
+        const combSpecs = m.big.map((b, i) => 1 / (1 / b + 1 / m.reg[i]));
+
+        function buildSpecRow(label, actVal, specs, dec) {
+          let nearIdx = -1;
+          if (actVal !== null && Number.isFinite(actVal)) {
+            let bestDiff = Infinity;
+            specs.forEach((sv, idx) => {
+              const d = Math.abs(actVal - sv);
+              if (d < bestDiff) { bestDiff = d; nearIdx = idx; }
+            });
+          }
+          const actTxt = (actVal !== null && Number.isFinite(actVal)) ? actVal.toFixed(dec) : "—";
+          const tds = specs.map((sv, idx) => `<td class="${idx === nearIdx ? "near" : ""}">${sv.toFixed(dec)}</td>`).join("");
+          return `<tr><td>${label}</td><td class="col-act">${actTxt}</td>${tds}</tr>`;
+        }
+
+        const actBig    = (viewG > 0 && viewB > 0) ? (viewG / viewB) : null;
+        const actReg    = (viewG > 0 && viewR > 0) ? (viewG / viewR) : null;
+        const actComb   = (viewG > 0 && (viewB + viewR) > 0) ? (viewG / (viewB + viewR)) : null;
+        const actRSolo  = (myG > 0 && state.regSolo > 0) ? (myG / state.regSolo) : null;
+        const actRCh    = (myG > 0 && state.regCh > 0) ? (myG / state.regCh) : null;
+        const actGrape  = (myG > 0 && state.grape > 0) ? (myG / state.grape) : null;
+        const actCherry = (myG > 0 && state.cherry > 0) ? (myG / state.cherry) : null;
+
+        document.getElementById("specTbl").innerHTML =
+          `<thead><tr><th>項目(1/)</th><th class="col-act">実測</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>` +
+          buildSpecRow("BIG", actBig, m.big, 0) +
+          buildSpecRow("REG", actReg, m.reg, 0) +
+          buildSpecRow("合算", actComb, combSpecs, 0) +
+          buildSpecRow("単独R", actRSolo, m.regSolo, 0) +
+          buildSpecRow("重複R", actRCh, m.regCh, 0) +
+          buildSpecRow("ぶどう", actGrape, m.grape, 2) +
+          buildSpecRow("チェリー", actCherry, m.cherry, 1) +
+          `</tbody>`;
+
+        // ===== TAB 3: 後ヅモAI =====
+        renderAfterZumo();
+        updateApiBadge();
+      }
+
+      function renderAfterZumo() {
+        const g = Number(state.afG) || 0;
+        const b = Number(state.afB) || 0;
+        const r = Number(state.afR) || 0;
+        const hasDiff = state.afDiff !== "" && !Number.isNaN(Number(state.afDiff));
+        const diff = hasDiff ? Number(state.afDiff) : NaN;
+
+        document.getElementById("afUnitDisp").textContent = state.afUnit ? `台番: ${state.afUnit}` : "";
+
+        const box = document.getElementById("judgeBox");
+        const badge = document.getElementById("judgeBadge");
+        const revEl = document.getElementById("judgeRevGrape");
+        const list = document.getElementById("judgeList");
+
+        if (g <= 0) {
+          box.className = "judge-box";
+          badge.textContent = "データ入力待ち";
+          revEl.textContent = "逆算ぶどう: —";
+          list.innerHTML = "<li>累計G・BIG・REGを入力するか、写真から読み取ってください。</li>";
+          return;
+        }
+
+        const m = MACHINES[state.machine];
+        const revGrape = hasDiff ? calcReverseGrape(g, b, r, diff) : null;
+        revEl.textContent = revGrape ? `逆算ぶどう: 1/${revGrape.toFixed(2)}` : "逆算ぶどう: —";
+
+        const bayes = calcBayes({
+          preG: g, preB: b, preR: r,
+          myG: revGrape ? g : 0,
+          bigSolo: 0, bigCh: 0, regSolo: 0, regCh: 0,
+          grape: revGrape ? Math.round(g / revGrape) : 0,
+          cherry: 0
+        });
+
+        const rbDen = r > 0 ? g / r : 9999;
+        const combDen = (b + r) > 0 ? g / (b + r) : 9999;
+        const reasons = [];
+
+        if (state.phase === "X") {
+          reasons.push("【X・翌強前日 警戒】基本は打禁相。21:30以降・7,000G超えの確定級のみタッチアンドゴー推奨。");
+        }
+        if (g < 3000) {
+          reasons.push(`累計${g}Gはサンプル不足（3,000G未満）。BIG先行の偽物罠に注意。`);
+        }
+
+        reasons.push(`合算 ${fmtDen(g, b + r, 1)} ／ RB ${fmtDen(g, r, 0)}（設4理論 1/${m.reg[3]}・設5理論 1/${m.reg[4]}）`);
+        reasons.push(`ベイズ推測：設定4以上 ${bayes.s4p.toFixed(1)}% ／ 設定5・6 ${bayes.s56.toFixed(1)}% ／ 期待割 ${bayes.expPay.toFixed(2)}%`);
+        if (revGrape) {
+          const gJudge = revGrape <= m.grape[4] ? "良好（高設定域）" : (revGrape <= m.grape[2] ? "中間域" : "弱い（低設定警戒）");
+          reasons.push(`逆算ぶどう 1/${revGrape.toFixed(2)} → ${gJudge}`);
+        }
+
+        let verdict = "stop";
+        let vTxt = "❌ 見送り";
+
+        if (state.phase === "X") {
+          if (g >= 7000 && bayes.s56 >= 50 && rbDen <= m.reg[4]) {
+            verdict = "mid"; vTxt = "⚠ 検討可（夜限定）";
+          } else {
+            verdict = "stop"; vTxt = "❌ 見送り（X前打禁）";
+          }
+        } else if (g >= 3000 && bayes.s4p >= 58 && rbDen <= m.reg[3] * 1.05 && bayes.expPay >= 101.5) {
+          verdict = "go"; vTxt = "◎ GO（攻め推奨）";
+        } else if (bayes.s4p >= 38 && rbDen <= m.reg[2] * 1.05 && combDen <= 148) {
+          verdict = "mid"; vTxt = "△ 検討可（様子見）";
+        } else {
+          verdict = "stop"; vTxt = "❌ 見送り";
+        }
+
+        box.className = "judge-box " + verdict;
+        badge.textContent = vTxt;
+        list.innerHTML = reasons.map((t) => `<li>${t}</li>`).join("");
+      }
+
+      function updateApiBadge() {
+        const k = getApiKey();
+        const b = document.getElementById("apiBadge");
+        if (k) { b.textContent = "保存済"; b.className = "api-badge ok"; }
+        else   { b.textContent = "未設定"; b.className = "api-badge ng"; }
+      }
+
+      /* ============================================================
+         6. カウント操作（<input class="haptic-sw"> の change 1本のみ）
+         ============================================================ */
+      function bindHapticLabel(labelId, handler) {
+        const lbl = document.getElementById(labelId);
+        if (!lbl) return;
+        const sw = lbl.querySelector(".haptic-sw");
+        if (!sw) return;
+        sw.addEventListener("change", () => handler(lbl));
+      }
+
+      function doCount(key, freq, vibMs, lbl) {
+        const d = state.minusMode ? -1 : 1;
+        if (state[key] + d < 0) {
+          playTone(220, 0.04);
+          return;
+        }
+        state[key] += d;
+        undoStack.push({ key, d });
+        if (undoStack.length > 20) undoStack.shift();
+        playTone(state.minusMode ? 320 : freq, 0.032);
+        triggerFeedback(lbl, d > 0 ? "+1" : "-1", d < 0, vibMs);
+        saveState();
+        renderAll();
+      }
+
+      /* ============================================================
+         7. Gemini API 画像読み取り
+         ============================================================ */
+      function resizeImageToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("画像読み込みに失敗しました"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("画像の解析に失敗しました"));
+            img.onload = () => {
+              const maxSide = 1024;
+              let w = img.width, h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                else { w = Math.round((w * maxSide) / h); h = maxSide; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w; canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+              resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function detectMachineKey(hint) {
+        if (!hint) return null;
+        const s = String(hint);
+        if (/マイ.*(6|VI|６)/i.test(s)) return "my6";
+        if (/マイ.*(5|V|５)/i.test(s)) return "my5";
+        if (/ゴー|GOGO|ゴージャグ/i.test(s)) return "go3";
+        if (/アイム|IM|ネオ/i.test(s)) return "aim";
+        if (/ハッピー|HAPPY|ハピ/i.test(s)) return "happy";
+        if (/ファンキー|FUNKY|FK/i.test(s)) return "fk2";
+        return null;
+      }
+
+      async function handleImageSelected(file) {
+        if (!file) return;
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          document.getElementById("apiBody").classList.add("open");
+          showToast("先にGemini APIキーを設定してください");
+          return;
+        }
+
+        const wrap = document.getElementById("aiPreviewWrap");
+        const imgEl = document.getElementById("aiPreviewImg");
+        const stEl = document.getElementById("aiStatus");
+        const hintBtn = document.getElementById("btnHintSwitch");
+        hintBtn.classList.remove("show");
+        pendingHintKey = null;
+
+        try {
+          const { dataUrl, base64 } = await resizeImageToBase64(file);
+          imgEl.src = dataUrl;
+          wrap.classList.add("show");
+          stEl.textContent = "⏳ Gemini 2.5 Flash で解析中...";
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const prompt = [
+            "パチスロ（ジャグラー）のデータカウンター写真またはデータサイト画面から以下の数値を抽出し、厳密なJSONのみ返してください。",
+            "読み取れない項目は必ず null にしてください。",
+            '{"total_games": int|null, "big": int|null, "reg": int|null, "current_games": int|null, "diff_medals": int|null, "unit_no": string|null, "machine_hint": string|null}'
+          ].join("\n");
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64 } }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+
+          if (!res.ok) throw new Error(`APIエラー (${res.status})`);
+          const json = await res.json();
+          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) throw new Error("解析結果が空でした");
+
+          const data = JSON.parse(txt.replace(/```json|```/g, "").trim());
+          const applyHit = (boxId, inpId, val, stateKey) => {
+            const box = document.getElementById(boxId);
+            box.classList.remove("ai-hit");
+            if (val !== null && val !== undefined && !Number.isNaN(Number(val))) {
+              state[stateKey] = String(val);
+              document.getElementById(inpId).value = String(val);
+              box.classList.add("ai-hit");
+            }
+          };
+
+          applyHit("boxAfG",    "afG",    data.total_games,   "afG");
+          applyHit("boxAfB",    "afB",    data.big,           "afB");
+          applyHit("boxAfR",    "afR",    data.reg,           "afR");
+          applyHit("boxAfCur",  "afCur",  data.current_games, "afCur");
+          applyHit("boxAfDiff", "afDiff", data.diff_medals,   "afDiff");
+          state.afUnit = data.unit_no ? String(data.unit_no) : "";
+
+          const hintKey = detectMachineKey(data.machine_hint);
+          if (hintKey && hintKey !== state.machine) {
+            pendingHintKey = hintKey;
+            hintBtn.textContent = `🔄 機種を「${MACHINES[hintKey].name}」へ切替`;
+            hintBtn.classList.add("show");
+          }
+
+          stEl.textContent = "✅ 読み取り完了（金枠が自動入力項目）";
+          saveState();
+          renderAll();
+          showToast("AI読み取り完了！");
+        } catch (err) {
+          stEl.textContent = `❌ 読取エラー: ${err.message || err}`;
+          showToast("読み取りに失敗しました");
+        }
+      }
+
+      /* ============================================================
+         8. 初期化 ＆ イベント登録
+         ============================================================ */
+      function init() {
+        loadState();
+
+        const selM = document.getElementById("selMachine");
+        Object.keys(MACHINES).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = MACHINES[k].name;
+          selM.appendChild(opt);
+        });
+
+        document.getElementById("afG").value    = state.afG;
+        document.getElementById("afB").value    = state.afB;
+        document.getElementById("afR").value    = state.afR;
+        document.getElementById("afCur").value  = state.afCur;
+        document.getElementById("afDiff").value = state.afDiff;
+        document.getElementById("inpApiKey").value = getApiKey();
+
+        selM.addEventListener("change", (e) => {
+          state.machine = e.target.value;
+          saveState(); renderAll();
+          showToast(`${MACHINES[state.machine].name} テーマ適用`);
+        });
+        document.getElementById("selPhase").addEventListener("change", (e) => {
+          state.phase = e.target.value;
+          saveState(); renderAll();
+        });
+        document.getElementById("btnSound").addEventListener("click", () => {
+          state.sound = !state.sound;
+          saveState(); renderAll();
+          if (state.sound) playTone(760, 0.03);
+          showToast(state.sound ? "🔊 効果音 ON" : "🔇 効果音 OFF");
+        });
+        document.getElementById("btnHaptic").addEventListener("click", () => {
+          state.haptic = !state.haptic;
+          saveState(); renderAll();
+          showToast(state.haptic ? "📳 タップ振動 ON" : "📴 タップ振動 OFF");
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-tab");
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + target));
+          });
+        });
+
+        document.getElementById("inpStartG").addEventListener("input", (e) => {
+          state.startG = Math.max(0, parseInt(e.target.value, 10) || 0);
+          saveState(); renderAll();
+        });
+        document.getElementById("inpCurG").addEventListener("input", (e) => {
+          state.curG = Math.max(0, parseInt(e.target.value, 10) || 0);
+          saveState(); renderAll();
+        });
+        document.querySelectorAll(".g-step-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const step = parseInt(btn.getAttribute("data-gstep"), 10) || 0;
+            state.curG = Math.max(state.startG, (Number(state.curG) || 0) + step);
+            playTone(540, 0.025);
+            saveState(); renderAll();
+          });
+        });
+
+        document.getElementById("btnClearPre").addEventListener("click", () => {
+          state.preG = 0; state.preB = 0; state.preR = 0;
+          saveState(); renderAll();
+          showToast("前任者データを解除しました");
+        });
+
+        bindHapticLabel("lblGrape",   (lbl) => doCount("grape",   780, 18, lbl));
+        bindHapticLabel("lblBigSolo", (lbl) => doCount("bigSolo", 880, 22, lbl));
+        bindHapticLabel("lblBigCh",   (lbl) => doCount("bigCh",   940, 22, lbl));
+        bindHapticLabel("lblRegSolo", (lbl) => doCount("regSolo", 640, 22, lbl));
+        bindHapticLabel("lblRegCh",   (lbl) => doCount("regCh",   700, 22, lbl));
+        bindHapticLabel("lblCherry",  (lbl) => doCount("cherry",  520, 18, lbl));
+
+        bindHapticLabel("lblInvPlus", (lbl) => {
+          state.invest = (Number(state.invest) || 0) + 1;
+          undoStack.push({ key: "invest", d: 1 });
+          if (undoStack.length > 20) undoStack.shift();
+          playTone(620, 0.032);
+          triggerFeedback(lbl, "+¥1,000", false, 18);
+          saveState(); renderAll();
+        });
+        bindHapticLabel("lblInvMinus", (lbl) => {
+          if ((Number(state.invest) || 0) <= 0) {
+            playTone(220, 0.04);
+            return;
+          }
+          state.invest -= 1;
+          undoStack.push({ key: "invest", d: -1 });
+          if (undoStack.length > 20) undoStack.shift();
+          playTone(320, 0.032);
+          triggerFeedback(lbl, "-¥1,000", true, 18);
+          saveState(); renderAll();
+        });
+
+        bindHapticLabel("lblMode", (lbl) => {
+          state.minusMode = !state.minusMode;
+          playTone(400, 0.03);
+          triggerFeedback(lbl, state.minusMode ? "−" : "＋", state.minusMode, 18);
+          saveState(); renderAll();
+        });
+        bindHapticLabel("lblUndo", (lbl) => {
+          if (!undoStack.length) { showToast("戻せる履歴がありません"); return; }
+          const last = undoStack.pop();
+          state[last.key] = Math.max(0, state[last.key] - last.d);
+          playTone(440, 0.035);
+          triggerFeedback(lbl, "↶", true, 18);
+          saveState(); renderAll();
+          showToast("1手戻しました");
+        });
+
+        const modal = document.getElementById("resetModal");
+        document.getElementById("btnReset").addEventListener("click", () => modal.classList.add("open"));
+        document.getElementById("btnModalCancel").addEventListener("click", () => modal.classList.remove("open"));
+        document.getElementById("btnModalOk").addEventListener("click", () => {
+          const keep = { machine: state.machine, phase: state.phase, sound: state.sound, haptic: state.haptic };
+          state = Object.assign(defaultState(), keep);
+          undoStack = [];
+          ["afG", "afB", "afR", "afCur", "afDiff"].forEach((id) => { document.getElementById(id).value = ""; });
+          modal.classList.remove("open");
+          saveState(); renderAll();
+          showToast("データをリセットしました");
+        });
+
+        document.getElementById("btnScopeAll").addEventListener("click", () => { state.bayesScope = "all"; saveState(); renderAll(); });
+        document.getElementById("btnScopeMine").addEventListener("click", () => { state.bayesScope = "mine"; saveState(); renderAll(); });
+
+        document.getElementById("btnApiAcc").addEventListener("click", () => document.getElementById("apiBody").classList.toggle("open"));
+        document.getElementById("btnSaveApi").addEventListener("click", () => {
+          const val = document.getElementById("inpApiKey").value.trim();
+          setApiKey(val);
+          updateApiBadge();
+          document.getElementById("apiBody").classList.remove("open");
+          showToast(val ? "APIキーを保存しました" : "APIキーを削除しました");
+        });
+
+        const fileCam = document.getElementById("fileCam");
+        const fileLib = document.getElementById("fileLib");
+        document.getElementById("btnCam").addEventListener("click", () => { fileCam.value = ""; fileCam.click(); });
+        document.getElementById("btnLib").addEventListener("click", () => { fileLib.value = ""; fileLib.click(); });
+        fileCam.addEventListener("change", (e) => handleImageSelected(e.target.files[0]));
+        fileLib.addEventListener("change", (e) => handleImageSelected(e.target.files[0]));
+
+        document.getElementById("btnHintSwitch").addEventListener("click", () => {
+          if (pendingHintKey && MACHINES[pendingHintKey]) {
+            state.machine = pendingHintKey;
+            document.getElementById("btnHintSwitch").classList.remove("show");
+            saveState(); renderAll();
+            showToast(`${MACHINES[pendingHintKey].name}へ切替ました`);
+          }
+        });
+
+        [["afG", "afG"], ["afB", "afB"], ["afR", "afR"], ["afCur", "afCur"], ["afDiff", "afDiff"]].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener("input", (e) => {
+            state[key] = e.target.value;
+            saveState();
+            renderAfterZumo();
+          });
+        });
+
+        document.getElementById("btnSit").addEventListener("click", () => {
+          const g = Math.max(0, parseInt(state.afG, 10) || 0);
+          const b = Math.max(0, parseInt(state.afB, 10) || 0);
+          const r = Math.max(0, parseInt(state.afR, 10) || 0);
+          if (g <= 0) { showToast("累計Gを入力してください"); return; }
+          state.preG = g; state.preB = b; state.preR = r;
+          state.startG = g; state.curG = g;
+          state.grape = 0; state.bigSolo = 0; state.bigCh = 0; state.regSolo = 0; state.regCh = 0; state.cherry = 0;
+          undoStack = [];
+          saveState();
+          renderAll();
+          document.querySelector('.tab-btn[data-tab="count"]').click();
+          showToast("前任データを引き継ぎました！");
+        });
+
+        renderAll();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
