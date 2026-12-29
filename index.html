@@ -746,7 +746,7 @@
   <section id="tab-ai" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>🤖 AI画像読み取り（利用可能モデル自動検出）</span>
+        <span>🤖 AI画像読み取り（画像生成モデル除外版）</span>
         <span id="apiStatusBadge" class="badge-warn">未設定</span>
       </div>
 
@@ -754,7 +754,7 @@
         <input type="text" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
         <button type="button" class="pill-btn active" id="saveKeyBtn">保存</button>
       </div>
-      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。ListModelsで利用可能モデルを自動取得して実行するぞ。</div>
+      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。画像生成系を除外して汎用モデルを自動選択するぞ。</div>
 
       <div class="cam-grid">
         <label class="cam-btn">
@@ -1340,30 +1340,31 @@ async function fileToResizedBase64(file, maxSide = 1280) {
   });
 }
 
-async function fetchAvailableModels(apiKey) {
+async function fetchTextVisionModels(apiKey) {
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
     method: "GET",
-    headers: {
-      "x-goog-api-key": apiKey
-    }
+    headers: { "x-goog-api-key": apiKey }
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(`ListModels失敗 HTTP ${res.status}: ${data?.error?.message || "不明"}`);
   }
   const models = Array.isArray(data.models) ? data.models : [];
+  const blockedWords = ["image", "imagen", "veo", "tts", "audio", "embedding", "aqa", "robotics", "computer-use"];
+
   const usable = models
     .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
     .map(m => String(m.name || "").replace(/^models\//, ""))
-    .filter(name => name.includes("gemini") && !name.includes("embedding") && !name.includes("imagen") && !name.includes("veo") && !name.includes("tts") && !name.includes("aqa"));
+    .filter(name => name.includes("gemini") && !blockedWords.some(w => name.includes(w)));
 
   usable.sort((a, b) => {
     const score = s => {
       let sc = 0;
-      if (s.includes("flash")) sc += 50;
-      if (s.includes("2.5")) sc += 20;
-      if (s.includes("2.0")) sc += 15;
-      if (s.includes("lite")) sc += 5;
+      if (s.includes("flash")) sc += 60;
+      if (s.includes("lite")) sc += 15;
+      if (s.includes("2.5")) sc += 25;
+      if (s.includes("2.0")) sc += 20;
+      if (!s.includes("preview") && !s.includes("exp")) sc += 10;
       return -sc;
     };
     return score(a) - score(b);
@@ -1372,7 +1373,7 @@ async function fetchAvailableModels(apiKey) {
   return usable;
 }
 
-async function callGeminiAutoModel(apiKey, base64Data, mimeType) {
+async function callGeminiVisionSafe(apiKey, base64Data, mimeType) {
   const prompt = [
     "パチスロ（ジャグラー系）のデータカウンターまたはデータサイト画面の画像から数値を読み取ってJSONのみで返せ。",
     "不明な項目はnullにすること。",
@@ -1391,13 +1392,13 @@ async function callGeminiAutoModel(apiKey, base64Data, mimeType) {
     generationConfig: { temperature: 0.1 }
   };
 
-  const candidates = await fetchAvailableModels(apiKey);
+  const candidates = await fetchTextVisionModels(apiKey);
   if (!candidates.length) {
-    throw new Error("このAPIキーで利用可能なgenerateContentモデルが見つからない");
+    throw new Error("利用可能なテキスト／Visionモデルが見つからない");
   }
 
   const logs = [];
-  for (const model of candidates.slice(0, 6)) {
+  for (const model of candidates.slice(0, 5)) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     try {
       const res = await fetch(url, {
@@ -1432,7 +1433,7 @@ async function callGeminiAutoModel(apiKey, base64Data, mimeType) {
     }
   }
 
-  throw new Error(`候補モデルで応答できず (${logs.join(", ")})`);
+  throw new Error(`全候補モデルで失敗 (${logs.join(", ")})`);
 }
 
 function guessMachineKey(hint) {
@@ -1471,12 +1472,12 @@ async function handleImageFile(file) {
 
   try {
     statusEl.style.color = "#fde047";
-    statusEl.textContent = "利用可能モデルを確認して解析中...";
+    statusEl.textContent = "画像を圧縮して解析中...";
     const b64 = await fileToResizedBase64(file);
     prevEl.src = "data:image/jpeg;base64," + b64;
     prevEl.classList.remove("hidden");
 
-    const { parsed, used } = await callGeminiAutoModel(apiKey, b64, "image/jpeg");
+    const { parsed, used } = await callGeminiVisionSafe(apiKey, b64, "image/jpeg");
 
     highlightField("fbox-totalG", "in-totalG", parsed.totalG);
     highlightField("fbox-currG", "in-currG", parsed.currG);
