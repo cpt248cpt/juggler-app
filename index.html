@@ -1,6 +1,53 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <!-- 通常のブラウザ・Android用（SVGデータURI） -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='30%25' cy='25%25' r='85%25'%3E%3Cstop offset='0%25' stop-color='%232e1065'/%3E%3Cstop offset='100%25' stop-color='%230a0912'/%3E%3C/radialGradient%3E%3ClinearGradient id='ring' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23ring)' stroke-width='5'/%3E%3Cpath d='M90 36 C90 48 80 54 70 54' stroke='%23a3e635' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='72' cy='76' r='16' fill='%2322c55e'/%3E%3Ccircle cx='108' cy='76' r='16' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='96' r='17' fill='%234ade80'/%3E%3Ccircle cx='66' cy='116' r='16' fill='%2322c55e'/%3E%3Ccircle cx='114' cy='116' r='16' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='132' r='16' fill='%2316a34a'/%3E%3C/svg%3E">
+
+<!-- iOSホーム画面用（SVG→180px PNGに自動変換してセット） -->
+<script>
+(function() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+    <defs>
+      <radialGradient id="bg" cx="30%" cy="25%" r="85%">
+        <stop offset="0%" stop-color="#2e1065"/>
+        <stop offset="100%" stop-color="#0a0912"/>
+      </radialGradient>
+      <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#ec4899"/>
+      </linearGradient>
+    </defs>
+    <rect width="180" height="180" fill="url(#bg)"/>
+    <rect x="10" y="10" width="160" height="160" rx="32" fill="none" stroke="url(#ring)" stroke-width="5"/>
+    <path d="M90 36 C90 48 80 54 70 54" stroke="#a3e635" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="72" cy="76" r="16" fill="#22c55e"/>
+    <circle cx="108" cy="76" r="16" fill="#22c55e"/>
+    <circle cx="90" cy="96" r="17" fill="#4ade80"/>
+    <circle cx="66" cy="116" r="16" fill="#22c55e"/>
+    <circle cx="114" cy="116" r="16" fill="#22c55e"/>
+    <circle cx="90" cy="132" r="16" fill="#16a34a"/>
+  </svg>`;
+  const img = new Image();
+  img.onload = function() {
+    const c = document.createElement("canvas");
+    c.width = 180;
+    c.height = 180;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 180, 180);
+    const pngUrl = c.toDataURL("image/png");
+    let link = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "apple-touch-icon";
+      link.sizes = "180x180";
+      document.head.appendChild(link);
+    }
+    link.href = pngUrl;
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
