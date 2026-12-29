@@ -343,12 +343,16 @@
     pointer-events: none;
   }
 
-  .dot-1 { background: #f8fafc; }
-  .dot-2 { background: #3b82f6; }
-  .dot-3 { background: #eab308; }
-  .dot-4 { background: #22c55e; }
-  .dot-5 { background: #ef4444; }
-  .dot-6 { background: linear-gradient(135deg, #f43f5e, #eab308, #22c55e, #3b82f6, #a855f7); }
+  /* Updated safe-to-danger palette */
+  .dot-1 { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
+  .dot-2 { background: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.8); }
+  .dot-3 { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.8); }
+  .dot-4 { background: #06b6d4; box-shadow: 0 0 8px rgba(6, 182, 212, 0.85); }
+  .dot-5 { background: #10b981; box-shadow: 0 0 9px rgba(16, 185, 129, 0.9); }
+  .dot-6 {
+    background: linear-gradient(135deg, #f43f5e, #eab308, #22c55e, #3b82f6, #a855f7);
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.9);
+  }
 
   .legend-line {
     display: flex;
@@ -822,12 +826,12 @@
     </div>
 
     <div class="legend-line">
-      <span class="legend-item"><i class="legend-swatch" style="background:#f8fafc;"></i>1</span>
-      <span class="legend-item"><i class="legend-swatch" style="background:#3b82f6;"></i>2</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#ef4444;"></i>1(危険)</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#f97316;"></i>2</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#eab308;"></i>3</span>
-      <span class="legend-item"><i class="legend-swatch" style="background:#22c55e;"></i>4</span>
-      <span class="legend-item"><i class="legend-swatch" style="background:#ef4444;"></i>5</span>
-      <span class="legend-item"><i class="legend-swatch" style="background:linear-gradient(135deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7);"></i>6（自G最尤）</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#06b6d4;"></i>4</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#10b981;"></i>5(安全)</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:linear-gradient(135deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7);"></i>6(最良)</span>
     </div>
 
     <div class="card">
@@ -1159,7 +1163,6 @@ function pushHistory(entry) {
   if (state.history.length > 30) state.history.shift();
 }
 
-// Counter buttons update self-counts & selfGames, and also keep total games/cumBig/cumReg in sync
 function applyCounter(key, isBonus = false) {
   const delta = state.minusMode ? -1 : 1;
   const nextVal = Math.max(0, (state[key] || 0) + delta);
@@ -1279,7 +1282,6 @@ function doUndo() {
   renderAll();
 }
 
-// Self-Game Bayesian Setting Estimation
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1384,7 +1386,7 @@ function renderAiSettingEstimate() {
 
   txtEl.textContent = est.label;
   txtEl.style.color = est.isReady
-    ? (est.bestSetting >= 5 ? "#34d399" : est.bestSetting >= 3 ? "#facc15" : "#fb7185")
+    ? (est.bestSetting >= 5 ? "#10b981" : est.bestSetting === 4 ? "#06b6d4" : est.bestSetting === 3 ? "#eab308" : est.bestSetting === 2 ? "#f97316" : "#ef4444")
     : "#94a3b8";
 
   barsEl.innerHTML = est.probs.map((p, idx) => {
@@ -1520,7 +1522,6 @@ function renderAll() {
   document.getElementById("statBestSet").textContent = hasSelfG ? `設${bestSetting}` : "設1";
   document.getElementById("statSelfComb").textContent = `自合 ${fmtRate(selfBonusTotal, selfG)}`;
 
-  // Counter buttons display self-game rates & self-counts only
   document.getElementById("cnt-grape").textContent = state.grape;
   document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtRate(state.grape, selfG)}`;
 
@@ -1977,7 +1978,6 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   beep("tap");
 });
 
-// Handoff reflects ONLY into totalG / cumBig / cumReg (NOT counter buttons)
 document.getElementById("handoffBtn").addEventListener("click", () => {
   const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
   const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
