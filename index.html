@@ -577,7 +577,6 @@
     transition: opacity 0.2s ease, border-style 0.2s ease;
   }
 
-  /* チェリーボタン：右上ドットとかぶらないように右余白をしっかり確保 */
   .cnt-btn.cherry-btn {
     min-height: 58px;
     flex-direction: row;
@@ -981,12 +980,12 @@
         </div>
       </div>
 
-      <!-- 自ゲーム増減ボタン -->
+      <!-- 総ゲーム数 増減ボタン（差分は自Gにも自動連動） -->
       <div class="game-step-row">
-        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self100"><span class="mini-face self-btn">自+100</span></label>
-        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self50"><span class="mini-face self-btn">自+50</span></label>
-        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self10"><span class="mini-face self-btn">自+10</span></label>
-        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-selfM10"><span class="mini-face self-btn">自-10</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-total100"><span class="mini-face self-btn">総+100</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-total50"><span class="mini-face self-btn">総+50</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-total10"><span class="mini-face self-btn">総+10</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-totalM10"><span class="mini-face">総-10</span></label>
       </div>
 
       <!-- 台累計4列（総回転G / 累計BB / 累計RB / 累計合算＋各予測ドット） -->
@@ -1025,12 +1024,12 @@
       <div class="direct-panel hidden" id="directPanel">
         <div class="direct-grid">
           <div class="direct-field emph">
-            <label for="dir-selfG">自ゲーム数</label>
-            <input type="number" id="dir-selfG" inputmode="numeric" min="0" placeholder="0">
-          </div>
-          <div class="direct-field">
             <label for="dir-totalG">総回転G</label>
             <input type="number" id="dir-totalG" inputmode="numeric" min="0" placeholder="0">
+          </div>
+          <div class="direct-field">
+            <label for="dir-selfG">自ゲーム数</label>
+            <input type="number" id="dir-selfG" inputmode="numeric" min="0" placeholder="0">
           </div>
           <div class="direct-field">
             <label for="dir-cumBig">累計BB</label>
@@ -1461,7 +1460,6 @@ const PREV_STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
 const SCROLL_MOVE_THRESHOLD = 9;
 
-// 小役・ボーナス6項目は初期値 null（未計測＝「-」）
 const defaultState = () => ({
   machine: "my6",
   phase: "s_strong",
@@ -1537,7 +1535,6 @@ function isTracked(val) {
   return val !== null && val !== undefined && !Number.isNaN(Number(val));
 }
 
-// 重複BB/RBが未計測(-)のときは、単独BB/RBを合算(totalBig/totalReg)として扱う
 function getEffectiveItemConfig(key, m) {
   if (key === "soloBig" && !isTracked(state.dupBig)) {
     return { btnLabel: "🔴 BIG (合算)", tableLabel: "BIG(合算)", rates: m.totalBig, isMerged: true };
@@ -1640,8 +1637,8 @@ function pushHistory(entry) {
 
 function openDirectPanel(focusId = null) {
   directOpen = true;
-  document.getElementById("dir-selfG").value = state.selfGames || 0;
   document.getElementById("dir-totalG").value = state.games || 0;
+  document.getElementById("dir-selfG").value = state.selfGames || 0;
   document.getElementById("dir-cumBig").value = state.cumBig || 0;
   document.getElementById("dir-cumReg").value = state.cumReg || 0;
   renderDirectPanel();
@@ -1666,24 +1663,59 @@ function renderDirectPanel() {
     : "✎ 総G・自G・累計BB・RB を直接入力 ▾";
 }
 
+// 直接入力の反映：片方だけ変更時は差分をもう一方にも反映するか確認する
 function applyDirectInput() {
-  const nextSelf = Math.max(0, Math.floor(Number(document.getElementById("dir-selfG").value) || 0));
-  const nextTotal = Math.max(0, Math.floor(Number(document.getElementById("dir-totalG").value) || 0));
+  const prevTotal = state.games || 0;
+  const prevSelf = state.selfGames || 0;
+  const prevBig = state.cumBig || 0;
+  const prevReg = state.cumReg || 0;
+
+  let nextTotal = Math.max(0, Math.floor(Number(document.getElementById("dir-totalG").value) || 0));
+  let nextSelf = Math.max(0, Math.floor(Number(document.getElementById("dir-selfG").value) || 0));
   const nextBig = Math.max(0, Math.floor(Number(document.getElementById("dir-cumBig").value) || 0));
   const nextReg = Math.max(0, Math.floor(Number(document.getElementById("dir-cumReg").value) || 0));
+
+  const dTotal = nextTotal - prevTotal;
+  const dSelf = nextSelf - prevSelf;
+
+  if (dTotal !== 0 && dSelf === 0) {
+    const sign = dTotal > 0 ? `+${dTotal}` : `${dTotal}`;
+    const targetSelf = Math.max(0, prevSelf + dTotal);
+    const applyAlso = confirm(
+      `総回転Gが ${sign}G 変更されたぞ（${prevTotal} → ${nextTotal}）。\n\n` +
+      `この差分を「自ゲーム数」にも反映するか？\n` +
+      `・OK：自Gも ${sign}G（${prevSelf} → ${targetSelf}）\n` +
+      `・キャンセル：総回転Gのみ変更`
+    );
+    if (applyAlso) {
+      nextSelf = targetSelf;
+    }
+  } else if (dSelf !== 0 && dTotal === 0) {
+    const sign = dSelf > 0 ? `+${dSelf}` : `${dSelf}`;
+    const targetTotal = Math.max(0, prevTotal + dSelf);
+    const applyAlso = confirm(
+      `自ゲーム数が ${sign}G 変更されたぞ（${prevSelf} → ${nextSelf}）。\n\n` +
+      `この差分を「総回転G」にも反映するか？\n` +
+      `・OK：総Gも ${sign}G（${prevTotal} → ${targetTotal}）\n` +
+      `・キャンセル：自ゲーム数のみ変更`
+    );
+    if (applyAlso) {
+      nextTotal = targetTotal;
+    }
+  }
 
   pushHistory({
     type: "direct",
     prev: {
-      games: state.games || 0,
-      selfGames: state.selfGames || 0,
-      cumBig: state.cumBig || 0,
-      cumReg: state.cumReg || 0
+      games: prevTotal,
+      selfGames: prevSelf,
+      cumBig: prevBig,
+      cumReg: prevReg
     }
   });
 
-  state.selfGames = nextSelf;
   state.games = nextTotal;
+  state.selfGames = nextSelf;
   state.cumBig = nextBig;
   state.cumReg = nextReg;
   directOpen = false;
@@ -1696,7 +1728,6 @@ function applyCounter(key, isBonus = false) {
   const prevVal = isTracked(state[key]) ? Number(state[key]) : null;
 
   if (!state.minusMode) {
-    // 加算モード：未計測(-)なら初回タップで 0（計測開始・G数加算なし）
     if (prevVal === null) {
       pushHistory({
         type: "counter",
@@ -1745,11 +1776,9 @@ function applyCounter(key, isBonus = false) {
     return;
   }
 
-  // 減算モード
   if (prevVal === null) return;
 
   if (prevVal === 0) {
-    // 0の状態で減算タップ → 未計測(-)へ戻す
     pushHistory({
       type: "counter",
       key,
@@ -1793,18 +1822,27 @@ function applyCounter(key, isBonus = false) {
   renderAll();
 }
 
-function stepSelfGames(step) {
-  const prevSelf = state.selfGames || 0;
-  state.selfGames = Math.max(0, prevSelf + step);
-  const diff = state.selfGames - prevSelf;
+// 総ゲーム数を基準に増減し、同じ差分を自ゲーム数（と現在G）にも反映
+function stepTotalGames(step) {
+  const prevTotal = state.games || 0;
+  state.games = Math.max(0, prevTotal + step);
+  const diff = state.games - prevTotal;
   if (diff === 0) return;
 
-  const prevTotal = state.games;
-  state.games = Math.max(0, prevTotal + diff);
-  const actualTotalDiff = state.games - prevTotal;
-  state.currG = Math.max(0, state.currG + actualTotalDiff);
+  const prevSelf = state.selfGames || 0;
+  state.selfGames = Math.max(0, prevSelf + diff);
+  const actualSelfDiff = state.selfGames - prevSelf;
 
-  pushHistory({ type: "selfGames", selfDiff: diff, totalDiff: actualTotalDiff });
+  const prevCurr = state.currG || 0;
+  state.currG = Math.max(0, prevCurr + diff);
+  const actualCurrDiff = state.currG - prevCurr;
+
+  pushHistory({
+    type: "totalGames",
+    totalDiff: diff,
+    selfDiff: actualSelfDiff,
+    currDiff: actualCurrDiff
+  });
   beep(diff < 0 ? "minus" : "tap");
   saveState();
   renderAll();
@@ -1839,6 +1877,10 @@ function doUndo() {
     if (last.cumRegDelta) {
       state.cumReg = Math.max(0, (state.cumReg || 0) - last.cumRegDelta);
     }
+  } else if (last.type === "totalGames") {
+    state.games = Math.max(0, (state.games || 0) - last.totalDiff);
+    state.selfGames = Math.max(0, (state.selfGames || 0) - last.selfDiff);
+    state.currG = Math.max(0, (state.currG || 0) - last.currDiff);
   } else if (last.type === "selfGames") {
     state.selfGames = Math.max(0, (state.selfGames || 0) - last.selfDiff);
     if (last.totalDiff) {
@@ -1861,7 +1903,6 @@ function doUndo() {
   renderAll();
 }
 
-// 共通：回数・分母G・理論値配列(設1〜6)から単体設定水準(0=未判定, 1〜6)を返す
 function getLevelByRates(count, games, rates) {
   if (!games || games <= 0 || !rates || rates.length !== 6) return 0;
   if (!count || count <= 0) {
@@ -1875,14 +1916,12 @@ function getLevelByRates(count, games, rates) {
   return 1;
 }
 
-// 各小役・ボーナス単体の設定水準（重複未計測時は単独枠を合算理論値で判定）
 function getItemSettingLevel(key, val, selfG, m) {
   if (!isTracked(val)) return 0;
   const cfg = getEffectiveItemConfig(key, m);
   return getLevelByRates(Number(val), selfG, cfg.rates);
 }
 
-// ベイズ設定期待度：計測中項目のみ・重複未計測時は単独枠を合算理論値で計算
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -2001,7 +2040,6 @@ function formatNowTimestamp() {
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// 計測中の自Gボーナス行・小役行を組み立て（重複未計測なら単独を合算BB/RBとして出力）
 function buildTrackedBonusParts(selfG) {
   const hasSB = isTracked(state.soloBig);
   const hasDB = isTracked(state.dupBig);
@@ -2213,10 +2251,8 @@ function renderAll() {
   const cumReg = state.cumReg || 0;
   const cumTotal = cumBig + cumReg;
 
-  // 自Gヒーロー表示
   document.getElementById("statSelfGamesHero").textContent = selfG.toLocaleString();
 
-  // 台累計4列＋各設定予測ドット
   document.getElementById("statTotalGames").textContent = totalG.toLocaleString();
   document.getElementById("statCumBig").textContent = cumBig;
   document.getElementById("statCumBigRate").textContent = fmtRate(cumBig, totalG);
@@ -2232,7 +2268,6 @@ function renderAll() {
   document.getElementById("dot-cumReg").className = "stat-dot dot-" + lvCumReg;
   document.getElementById("dot-cumComb").className = "stat-dot dot-" + lvCumComb;
 
-  // 最上段のみ総合ベイズ最尤（計測項目あり＆自G>0のときのみ点灯）
   const { probs, bestSetting, hasData, trackedCount } = computeBayes();
   document.getElementById("statBestSet").textContent = hasData
     ? `自G最尤 設${bestSetting}`
@@ -2248,11 +2283,9 @@ function renderAll() {
     document.getElementById("statSelfComb").textContent = `自合算 ${fmtRate(selfBonusTotal, selfG)}`;
   }
 
-  // 単独BIG・単独REGラベルの動的切替（重複未計測時は合算扱い）
   document.getElementById("label-soloBig").textContent = getEffectiveItemConfig("soloBig", m).btnLabel;
   document.getElementById("label-soloReg").textContent = getEffectiveItemConfig("soloReg", m).btnLabel;
 
-  // 各小役・ボーナスボタン表示＆単体ドット色付け
   const rateIds = {
     grape: "grapeRate",
     soloBig: "rate-soloBig",
@@ -2354,11 +2387,11 @@ wireSwitch("sw-haptic", () => {
   renderAll();
 });
 
-// Self G switches
-wireSwitch("sw-self100", () => stepSelfGames(100));
-wireSwitch("sw-self50", () => stepSelfGames(50));
-wireSwitch("sw-self10", () => stepSelfGames(10));
-wireSwitch("sw-selfM10", () => stepSelfGames(-10));
+// Total G switches (auto-linked to selfG)
+wireSwitch("sw-total100", () => stepTotalGames(100));
+wireSwitch("sw-total50", () => stepTotalGames(50));
+wireSwitch("sw-total10", () => stepTotalGames(10));
+wireSwitch("sw-totalM10", () => stepTotalGames(-10));
 
 // Direct input switches
 wireSwitch("sw-directToggle", () => {
@@ -2375,7 +2408,6 @@ wireSwitch("sw-directCancel", () => {
   beep("tap");
 });
 
-// Tap on cumulative 4-col bar opens direct input panel
 document.getElementById("cumGridTap").addEventListener("click", () => {
   if (shouldBlockAsScroll()) return;
   if (!directOpen) {
