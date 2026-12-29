@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <!-- 通常のブラウザ・Android用（SVGデータURI） -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0914">
+<title>JUGGLER PRO | 小役＆AI後ヅモ</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='30%25' cy='25%25' r='85%25'%3E%3Cstop offset='0%25' stop-color='%232e1065'/%3E%3Cstop offset='100%25' stop-color='%230a0912'/%3E%3C/radialGradient%3E%3ClinearGradient id='ring' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='url(%23ring)' stroke-width='5'/%3E%3Cpath d='M90 36 C90 48 80 54 70 54' stroke='%23a3e635' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='72' cy='76' r='16' fill='%2322c55e'/%3E%3Ccircle cx='108' cy='76' r='16' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='96' r='17' fill='%234ade80'/%3E%3Ccircle cx='66' cy='116' r='16' fill='%2322c55e'/%3E%3Ccircle cx='114' cy='116' r='16' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='132' r='16' fill='%2316a34a'/%3E%3C/svg%3E">
-
-<!-- iOSホーム画面用（SVG→180px PNGに自動変換してセット） -->
 <script>
 (function() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
@@ -48,12 +51,6 @@
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 })();
 </script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0914">
-<title>JUGGLER PRO | 小役＆AI後ヅモ</title>
 <style>
   :root {
     --bg: #0a0912;
@@ -145,6 +142,7 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-block;
   }
 
   .pill-btn.active {
@@ -194,51 +192,84 @@
     gap: 6px;
   }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-
-  .stat-box {
-    background: rgba(12, 10, 22, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 11px;
-    padding: 7px 5px;
-    text-align: center;
-  }
-
-  .stat-label { font-size: 10px; color: var(--muted); font-weight: 700; }
-  .stat-val { font-size: 15px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
-
-  .g-control-block {
-    background: rgba(12, 10, 22, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 8px;
-    margin-bottom: 6px;
-  }
-
-  .g-control-block:last-child { margin-bottom: 0; }
-
-  .g-control-head {
+  /* Self-Games Hero Block */
+  .self-hero {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 6px;
+    gap: 10px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, #0e0b1a), rgba(12, 10, 22, 0.92));
+    border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    border-radius: 14px;
+    padding: 10px 13px;
+    margin-bottom: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  .g-badge-self {
+  .self-hero-left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .self-hero-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: 0.03em;
+  }
+
+  .self-hero-num {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.05;
+    margin-top: 2px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .self-hero-unit {
+    font-size: 15px;
+    font-weight: 800;
     color: var(--accent-2);
+    margin-left: 3px;
+  }
+
+  .self-hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    text-align: right;
+  }
+
+  .best-set-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(10, 8, 20, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+    font-weight: 900;
     font-variant-numeric: tabular-nums;
   }
 
-  .g-badge-total {
-    color: var(--muted);
+  .best-set-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.2px solid rgba(255, 255, 255, 0.75);
+    display: inline-block;
+  }
+
+  .self-comb-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #cbd5e1;
     font-variant-numeric: tabular-nums;
   }
 
@@ -246,6 +277,7 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
+    margin-bottom: 8px;
   }
 
   .mini-face {
@@ -254,8 +286,8 @@
     background: rgba(255, 255, 255, 0.05);
     color: var(--text);
     border-radius: 10px;
-    padding: 7px 4px;
-    font-size: 11px;
+    padding: 8px 4px;
+    font-size: 12px;
     font-weight: 800;
     text-align: center;
     display: block;
@@ -264,6 +296,129 @@
   .mini-face.self-btn {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.04));
+  }
+
+  /* Cumulative 3-column bar */
+  .cum-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .stat-box {
+    background: rgba(12, 10, 22, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+
+  .stat-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .stat-val { font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+  /* Direct Input Option Area (replaces old totalG step buttons) */
+  .direct-toggle-face {
+    width: 100%;
+    border: 1px dashed color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
+    background: rgba(12, 10, 22, 0.72);
+    color: #e2e8f0;
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .direct-toggle-face.open {
+    border-style: solid;
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, rgba(12, 10, 22, 0.9));
+    color: #ffffff;
+  }
+
+  .direct-panel {
+    margin-top: 8px;
+    padding: 9px;
+    border-radius: 12px;
+    background: rgba(10, 8, 20, 0.92);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .direct-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .direct-field {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 6px 9px;
+  }
+
+  .direct-field.emph {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.03));
+  }
+
+  .direct-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .direct-field input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 900;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .direct-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 7px;
+  }
+
+  .direct-apply-face {
+    width: 100%;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    text-align: center;
+    display: block;
+  }
+
+  .direct-cancel-face {
+    width: 100%;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+    display: block;
   }
 
   .ctrl-bar {
@@ -719,11 +874,35 @@
 
   <section id="tab-counter">
     <div class="card">
-      <div class="stats-grid">
+      <!-- 自ゲーム数 特大ヒーロー表示 -->
+      <div class="self-hero">
+        <div class="self-hero-left">
+          <div class="self-hero-lbl">🎯 自ゲーム数（判別分母）</div>
+          <div class="self-hero-num"><span id="statSelfGamesHero">0</span><span class="self-hero-unit">G</span></div>
+        </div>
+        <div class="self-hero-right">
+          <div class="best-set-pill">
+            <span class="best-set-dot dot-1" id="heroBestDot"></span>
+            <span id="statBestSet">自G最尤 設1</span>
+          </div>
+          <div class="self-comb-sub" id="statSelfComb">自合算 1/-</div>
+        </div>
+      </div>
+
+      <!-- 自ゲーム増減ボタン -->
+      <div class="game-step-row">
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self100"><span class="mini-face self-btn">自+100</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self50"><span class="mini-face self-btn">自+50</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self10"><span class="mini-face self-btn">自+10</span></label>
+        <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-selfM10"><span class="mini-face self-btn">自-10</span></label>
+      </div>
+
+      <!-- 台累計3列（総回転G / 累計BB / 累計RB） -->
+      <div class="cum-grid" id="cumGridTap">
         <div class="stat-box">
           <div class="stat-label">総回転G</div>
           <div class="stat-val" id="statTotalGames">0</div>
-          <div class="stat-sub" id="statSelfGSub">自G 0</div>
+          <div class="stat-sub" id="statCumComb">総合 1/-</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">累計BB</div>
@@ -735,36 +914,42 @@
           <div class="stat-val" id="statCumReg">0</div>
           <div class="stat-sub" id="statCumRegRate">総G 1/-</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">自G最尤</div>
-          <div class="stat-val" id="statBestSet">設1</div>
-          <div class="stat-sub" id="statSelfComb">自合 1/-</div>
-        </div>
       </div>
 
-      <div class="g-control-block">
-        <div class="g-control-head">
-          <span>🎯 自ゲーム（判別・確率の分母）</span>
-          <span class="g-badge-self" id="selfGamesDisplay">0 G</span>
-        </div>
-        <div class="game-step-row">
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self100"><span class="mini-face self-btn">自+100</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self50"><span class="mini-face self-btn">自+50</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self10"><span class="mini-face self-btn">自+10</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-selfM10"><span class="mini-face self-btn">自-10</span></label>
-        </div>
-      </div>
+      <!-- 旧・総G増減スペース → 直接入力オプション -->
+      <label class="haptic-wrap haptic-live">
+        <input type="checkbox" switch id="sw-directToggle">
+        <span class="direct-toggle-face" id="directToggleFace">✎ 総G・自G・累計BB・RB を直接入力 ▾</span>
+      </label>
 
-      <div class="g-control-block">
-        <div class="g-control-head">
-          <span>🧮 総回転G（台累計・表示用）</span>
-          <span class="g-badge-total" id="totalGamesDisplay">0 G</span>
+      <div class="direct-panel hidden" id="directPanel">
+        <div class="direct-grid">
+          <div class="direct-field emph">
+            <label for="dir-selfG">自ゲーム数</label>
+            <input type="number" id="dir-selfG" inputmode="numeric" min="0" placeholder="0">
+          </div>
+          <div class="direct-field">
+            <label for="dir-totalG">総回転G</label>
+            <input type="number" id="dir-totalG" inputmode="numeric" min="0" placeholder="0">
+          </div>
+          <div class="direct-field">
+            <label for="dir-cumBig">累計BB</label>
+            <input type="number" id="dir-cumBig" inputmode="numeric" min="0" placeholder="0">
+          </div>
+          <div class="direct-field">
+            <label for="dir-cumReg">累計RB</label>
+            <input type="number" id="dir-cumReg" inputmode="numeric" min="0" placeholder="0">
+          </div>
         </div>
-        <div class="game-step-row">
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot100"><span class="mini-face">総+100</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot50"><span class="mini-face">総+50</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot10"><span class="mini-face">総+10</span></label>
-          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-totM10"><span class="mini-face">総-10</span></label>
+        <div class="direct-actions">
+          <label class="haptic-wrap haptic-live">
+            <input type="checkbox" switch id="sw-directApply">
+            <span class="direct-apply-face">✔ この数値で反映</span>
+          </label>
+          <label class="haptic-wrap haptic-live">
+            <input type="checkbox" switch id="sw-directCancel">
+            <span class="direct-cancel-face">閉じる</span>
+          </label>
         </div>
       </div>
     </div>
@@ -1172,6 +1357,7 @@ const defaultState = () => ({
 
 let state = loadState();
 let audioCtx = null;
+let directOpen = false;
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -1287,6 +1473,60 @@ function pushHistory(entry) {
   if (state.history.length > 30) state.history.shift();
 }
 
+function openDirectPanel(focusId = null) {
+  directOpen = true;
+  document.getElementById("dir-selfG").value = state.selfGames || 0;
+  document.getElementById("dir-totalG").value = state.games || 0;
+  document.getElementById("dir-cumBig").value = state.cumBig || 0;
+  document.getElementById("dir-cumReg").value = state.cumReg || 0;
+  renderDirectPanel();
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el) setTimeout(() => el.focus(), 40);
+  }
+}
+
+function closeDirectPanel() {
+  directOpen = false;
+  renderDirectPanel();
+}
+
+function renderDirectPanel() {
+  const panel = document.getElementById("directPanel");
+  const face = document.getElementById("directToggleFace");
+  panel.classList.toggle("hidden", !directOpen);
+  face.classList.toggle("open", directOpen);
+  face.textContent = directOpen
+    ? "✎ 直接入力パネルを閉じる ▴"
+    : "✎ 総G・自G・累計BB・RB を直接入力 ▾";
+}
+
+function applyDirectInput() {
+  const nextSelf = Math.max(0, Math.floor(Number(document.getElementById("dir-selfG").value) || 0));
+  const nextTotal = Math.max(0, Math.floor(Number(document.getElementById("dir-totalG").value) || 0));
+  const nextBig = Math.max(0, Math.floor(Number(document.getElementById("dir-cumBig").value) || 0));
+  const nextReg = Math.max(0, Math.floor(Number(document.getElementById("dir-cumReg").value) || 0));
+
+  pushHistory({
+    type: "direct",
+    prev: {
+      games: state.games || 0,
+      selfGames: state.selfGames || 0,
+      cumBig: state.cumBig || 0,
+      cumReg: state.cumReg || 0
+    }
+  });
+
+  state.selfGames = nextSelf;
+  state.games = nextTotal;
+  state.cumBig = nextBig;
+  state.cumReg = nextReg;
+  directOpen = false;
+  beep("bonus");
+  saveState();
+  renderAll();
+}
+
 function applyCounter(key, isBonus = false) {
   const delta = state.minusMode ? -1 : 1;
   const nextVal = Math.max(0, (state[key] || 0) + delta);
@@ -1348,18 +1588,6 @@ function stepSelfGames(step) {
   renderAll();
 }
 
-function stepGames(step) {
-  const prevG = state.games;
-  state.games = Math.max(0, state.games + step);
-  const diff = state.games - prevG;
-  if (diff === 0) return;
-  state.currG = Math.max(0, state.currG + diff);
-  pushHistory({ type: "games", diff });
-  beep(diff < 0 ? "minus" : "tap");
-  saveState();
-  renderAll();
-}
-
 function stepInvest(units) {
   const nextU = Math.max(0, state.investUnits + units);
   if (nextU === state.investUnits) return;
@@ -1398,6 +1626,11 @@ function doUndo() {
   } else if (last.type === "games") {
     state.games = Math.max(0, state.games - last.diff);
     state.currG = Math.max(0, state.currG - last.diff);
+  } else if (last.type === "direct" && last.prev) {
+    state.games = last.prev.games;
+    state.selfGames = last.prev.selfGames;
+    state.cumBig = last.prev.cumBig;
+    state.cumReg = last.prev.cumReg;
   } else if (last.type === "invest") {
     state.investUnits = Math.max(0, state.investUnits - last.diff);
   }
@@ -1628,23 +1861,27 @@ function renderAll() {
   document.getElementById("undoBtn").textContent = `↩ 戻す (${state.history.length})`;
 
   const selfG = state.selfGames || 0;
+  const totalG = state.games || 0;
   const cumBig = state.cumBig || 0;
   const cumReg = state.cumReg || 0;
   const selfBonusTotal = state.soloBig + state.dupBig + state.soloReg + state.dupReg;
 
-  document.getElementById("statTotalGames").textContent = state.games;
-  document.getElementById("statSelfGSub").textContent = `自G ${selfG}`;
-  document.getElementById("selfGamesDisplay").textContent = `${selfG} G`;
-  document.getElementById("totalGamesDisplay").textContent = `${state.games} G`;
+  // 自Gヒーロー表示
+  document.getElementById("statSelfGamesHero").textContent = selfG.toLocaleString();
 
+  // 台累計3列
+  document.getElementById("statTotalGames").textContent = totalG.toLocaleString();
+  document.getElementById("statCumComb").textContent = `総合 ${fmtRate(cumBig + cumReg, totalG)}`;
   document.getElementById("statCumBig").textContent = cumBig;
-  document.getElementById("statCumBigRate").textContent = `総G ${fmtRate(cumBig, state.games)}`;
+  document.getElementById("statCumBigRate").textContent = `総G ${fmtRate(cumBig, totalG)}`;
   document.getElementById("statCumReg").textContent = cumReg;
-  document.getElementById("statCumRegRate").textContent = `総G ${fmtRate(cumReg, state.games)}`;
+  document.getElementById("statCumRegRate").textContent = `総G ${fmtRate(cumReg, totalG)}`;
 
   const { probs, bestSetting, hasSelfG } = computeBayes();
-  document.getElementById("statBestSet").textContent = hasSelfG ? `設${bestSetting}` : "設1";
-  document.getElementById("statSelfComb").textContent = `自合 ${fmtRate(selfBonusTotal, selfG)}`;
+  const dispSet = hasSelfG ? bestSetting : 1;
+  document.getElementById("statBestSet").textContent = hasSelfG ? `自G最尤 設${bestSetting}` : "自G未入力";
+  document.getElementById("heroBestDot").className = "best-set-dot dot-" + dispSet;
+  document.getElementById("statSelfComb").textContent = `自合算 ${fmtRate(selfBonusTotal, selfG)}`;
 
   document.getElementById("cnt-grape").textContent = state.grape;
   document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtRate(state.grape, selfG)}`;
@@ -1666,7 +1903,7 @@ function renderAll() {
 
   ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"].forEach(k => {
     const dot = document.getElementById("dot-" + k);
-    if (dot) dot.className = "setting-dot dot-" + (hasSelfG ? bestSetting : 1);
+    if (dot) dot.className = "setting-dot dot-" + dispSet;
   });
 
   const yen = state.investUnits * 1000;
@@ -1677,6 +1914,7 @@ function renderAll() {
   document.getElementById("investMedals").textContent = medals.toLocaleString() + " 枚";
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
+  renderDirectPanel();
   renderBayesTab(probs, bestSetting, hasSelfG, selfG, m);
   renderAiSettingEstimate();
   syncHapticInputs();
@@ -1741,15 +1979,35 @@ wireSwitch("sw-haptic", () => {
   renderAll();
 });
 
-// Self G & Total G switches
+// Self G switches
 wireSwitch("sw-self100", () => stepSelfGames(100));
 wireSwitch("sw-self50", () => stepSelfGames(50));
 wireSwitch("sw-self10", () => stepSelfGames(10));
 wireSwitch("sw-selfM10", () => stepSelfGames(-10));
-wireSwitch("sw-tot100", () => stepGames(100));
-wireSwitch("sw-tot50", () => stepGames(50));
-wireSwitch("sw-tot10", () => stepGames(10));
-wireSwitch("sw-totM10", () => stepGames(-10));
+
+// Direct input switches
+wireSwitch("sw-directToggle", () => {
+  if (directOpen) {
+    closeDirectPanel();
+  } else {
+    openDirectPanel();
+  }
+  beep("tap");
+});
+wireSwitch("sw-directApply", applyDirectInput);
+wireSwitch("sw-directCancel", () => {
+  closeDirectPanel();
+  beep("tap");
+});
+
+// Tap on cumulative 3-col bar opens direct input panel
+document.getElementById("cumGridTap").addEventListener("click", () => {
+  if (shouldBlockAsScroll()) return;
+  if (!directOpen) {
+    openDirectPanel("dir-totalG");
+    beep("tap");
+  }
+});
 
 // Mode / Undo / Reset switches
 wireSwitch("sw-mode", () => {
@@ -1763,6 +2021,7 @@ wireSwitch("sw-reset", () => {
   if (!confirm("カウント・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
+  directOpen = false;
   saveState();
   renderAll();
 });
@@ -1871,6 +2130,7 @@ wireSwitch("sw-handoff", () => {
   state.grape = 0;
   state.cherry = 0;
   state.history = [];
+  directOpen = false;
   saveState();
   renderAll();
   beep("bonus");
@@ -1908,7 +2168,7 @@ pSel.addEventListener("change", () => {
 });
 
 document.querySelectorAll(".nav-btn").forEach(btn => {
-  btn.addEventListener("click", (e) => {
+  btn.addEventListener("click", () => {
     if (shouldBlockAsScroll()) return;
     const target = btn.dataset.tab;
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
