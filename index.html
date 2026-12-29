@@ -410,6 +410,13 @@
     -webkit-user-select: text;
   }
 
+  .field-note {
+    font-size: 10px;
+    color: #fde047;
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
   .key-row { display: flex; gap: 6px; margin-bottom: 6px; }
   .key-input {
     flex: 1;
@@ -746,7 +753,7 @@
   <section id="tab-ai" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>🤖 AI画像読み取り（画像生成モデル除外版）</span>
+        <span>🤖 AI画像読み取り（スランプグラフ差枚推定強化）</span>
         <span id="apiStatusBadge" class="badge-warn">未設定</span>
       </div>
 
@@ -754,7 +761,7 @@
         <input type="text" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
         <button type="button" class="pill-btn active" id="saveKeyBtn">保存</button>
       </div>
-      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。画像生成系を除外して汎用モデルを自動選択するぞ。</div>
+      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。数値優先＋スランプグラフ目盛りから差枚を自動推定するぞ。</div>
 
       <div class="cam-grid">
         <label class="cam-btn">
@@ -797,8 +804,9 @@
       </div>
       <div class="field-grid" style="grid-template-columns: 1fr;">
         <div class="field-box" id="fbox-diff">
-          <label>現在差枚（任意・ぶどう逆算用）</label>
+          <label>現在差枚（数値読取 or スランプグラフ推定）</label>
           <input type="number" id="in-diff" placeholder="例: +850 や -400" inputmode="numeric">
+          <div id="diffSourceNote" class="field-note hidden"></div>
         </div>
       </div>
 
@@ -1307,7 +1315,7 @@ document.getElementById("saveKeyBtn").addEventListener("click", () => {
   beep("tap");
 });
 
-async function fileToResizedBase64(file, maxSide = 1280) {
+async function fileToResizedBase64(file, maxSide = 1400) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -1329,7 +1337,7 @@ async function fileToResizedBase64(file, maxSide = 1280) {
         canvas.height = h;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
         resolve(dataUrl.split(",")[1]);
       };
       img.onerror = reject;
@@ -1373,11 +1381,14 @@ async function fetchTextVisionModels(apiKey) {
   return usable;
 }
 
-async function callGeminiVisionSafe(apiKey, base64Data, mimeType) {
+async function callGeminiVisionWithGraph(apiKey, base64Data, mimeType) {
   const prompt = [
-    "パチスロ（ジャグラー系）のデータカウンターまたはデータサイト画面の画像から数値を読み取ってJSONのみで返せ。",
-    "不明な項目はnullにすること。",
-    '出力形式: {"totalG":数値またはnull,"currG":数値またはnull,"big":数値またはnull,"reg":数値またはnull,"diff":数値またはnull,"machineHint":"機種名文字列またはnull"}'
+    "パチスロ（ジャグラー系）のデータカウンター、データサイト、またはスランプグラフの画像から数値を読み取ってJSONのみで返せ。",
+    "【差枚（diff）の抽出ルール】",
+    "1. 画面内に「差枚」「現在差枚」「獲得枚数（累計差枚相当）」などの数値表記がある場合は、その数値を最優先で整数（プラス／マイナス）として返すこと（diffSourceは\"number\"）。",
+    "2. 差枚の数値表記がない、または見切れている場合で、スランプグラフ（差枚推移グラフ）が見える場合は、縦軸の目盛り数字とグラフ一番右端（現在位置）の高さから現在差枚を推定して整数で返すこと（diffSourceは\"graph\"、diffNoteに目盛りと右端位置の根拠を短く書くこと）。",
+    "3. 数値もグラフもなく判断できない項目はnullにすること。",
+    '出力形式（JSONのみ）: {"totalG":数値またはnull,"currG":数値またはnull,"big":数値またはnull,"reg":数値またはnull,"diff":数値またはnull,"diffSource":"number"または"graph"またはnull,"diffNote":"短い根拠またはnull","machineHint":"機種名文字列またはnull"}'
   ].join("\n");
 
   const payload = {
@@ -1463,6 +1474,9 @@ async function handleImageFile(file) {
   const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim().replace(/\s+/g, "");
   const statusEl = document.getElementById("aiStatus");
   const prevEl = document.getElementById("previewImg");
+  const diffNoteEl = document.getElementById("diffSourceNote");
+  diffNoteEl.classList.add("hidden");
+  diffNoteEl.textContent = "";
 
   if (!apiKey) {
     statusEl.style.color = "#fb7185";
@@ -1472,18 +1486,25 @@ async function handleImageFile(file) {
 
   try {
     statusEl.style.color = "#fde047";
-    statusEl.textContent = "画像を圧縮して解析中...";
+    statusEl.textContent = "数値・スランプグラフを解析中...";
     const b64 = await fileToResizedBase64(file);
     prevEl.src = "data:image/jpeg;base64," + b64;
     prevEl.classList.remove("hidden");
 
-    const { parsed, used } = await callGeminiVisionSafe(apiKey, b64, "image/jpeg");
+    const { parsed, used } = await callGeminiVisionWithGraph(apiKey, b64, "image/jpeg");
 
     highlightField("fbox-totalG", "in-totalG", parsed.totalG);
     highlightField("fbox-currG", "in-currG", parsed.currG);
     highlightField("fbox-big", "in-big", parsed.big);
     highlightField("fbox-reg", "in-reg", parsed.reg);
     highlightField("fbox-diff", "in-diff", parsed.diff);
+
+    if (parsed.diff !== null && parsed.diff !== undefined && !Number.isNaN(Number(parsed.diff))) {
+      const srcLabel = parsed.diffSource === "graph" ? "グラフ目盛り推定" : "画面数値読取";
+      const extra = parsed.diffNote ? `（${parsed.diffNote}）` : "";
+      diffNoteEl.textContent = `※差枚ソース: ${srcLabel}${extra}`;
+      diffNoteEl.classList.remove("hidden");
+    }
 
     const mKey = guessMachineKey(parsed.machineHint);
     document.getElementById("aiDetectedMachine").textContent = parsed.machineHint
@@ -1497,7 +1518,7 @@ async function handleImageFile(file) {
     }
 
     statusEl.style.color = "#34d399";
-    statusEl.textContent = `読取成功（モデル: ${used}）。黄枠の数値を確認して判定を押せ。`;
+    statusEl.textContent = `読取成功（モデル: ${used}）。黄枠の数値・差枚を確認して判定を押せ。`;
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
@@ -1563,7 +1584,7 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
     `・機種／状況: ${m.name} ／ ${ph.label}`,
     `・累計: ${totalG}G（現在 ${currG}G）／ BIG ${big}・REG ${reg}`,
     `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
-    hasDiff ? `・逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
+    hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
     ph.isXPre ? "⚠️ 翌強前日フェーズのため回収・抑えめに警戒しろ" : (totalG < 3000 ? "⚠️ 試行G浅めのためサンプル不足に注意" : "・サンプル十分")
   ];
   vDet.innerHTML = lines.join("<br>");
