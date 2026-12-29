@@ -660,9 +660,9 @@
     <div class="card">
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">総回転G</div>
-          <div class="stat-val" id="statGames">0</div>
-          <div class="stat-sub" id="statSelfG">自G 0</div>
+          <div class="stat-label">自ゲーム数</div>
+          <div class="stat-val" id="statSelfGames">0</div>
+          <div class="stat-sub" id="statTotalGamesSub">総G 0</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">BIG合算</div>
@@ -677,13 +677,13 @@
         <div class="stat-box">
           <div class="stat-label">合成確率</div>
           <div class="stat-val" id="statComb">1/-</div>
-          <div class="stat-sub" id="statBestSet">最尤 1</div>
+          <div class="stat-sub" id="statBestSet">自G最尤 1</div>
         </div>
       </div>
 
       <div class="g-control-block">
         <div class="g-control-head">
-          <span>🎯 自ゲーム（自分打ち始め）</span>
+          <span>🎯 自ゲーム（判別・確率の分母）</span>
           <span class="g-badge-self" id="selfGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
@@ -696,7 +696,7 @@
 
       <div class="g-control-block">
         <div class="g-control-head">
-          <span>🧮 総回転G（台累計）</span>
+          <span>🧮 総回転G（台累計・表示用）</span>
           <span class="g-badge-total" id="totalGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
@@ -738,7 +738,7 @@
             </svg>
             <div>
               <div class="grape-name">ぶどう</div>
-              <div class="grape-prob" id="grapeRate">1/-</div>
+              <div class="grape-prob" id="grapeRate">自G 1/-</div>
             </div>
           </div>
           <div class="grape-count" id="cnt-grape">0</div>
@@ -756,7 +756,7 @@
               <span class="cnt-label">🔴 単独BIG</span>
               <span class="cnt-num" id="cnt-soloBig">0</span>
             </div>
-            <div class="cnt-sub" id="rate-soloBig">1/-</div>
+            <div class="cnt-sub" id="rate-soloBig">自G 1/-</div>
           </div>
         </label>
         <span class="setting-dot" id="dot-soloBig"></span>
@@ -770,7 +770,7 @@
               <span class="cnt-label">🟣 重複BIG</span>
               <span class="cnt-num" id="cnt-dupBig">0</span>
             </div>
-            <div class="cnt-sub" id="rate-dupBig">1/-</div>
+            <div class="cnt-sub" id="rate-dupBig">自G 1/-</div>
           </div>
         </label>
         <span class="setting-dot" id="dot-dupBig"></span>
@@ -784,7 +784,7 @@
               <span class="cnt-label">🔵 単独REG</span>
               <span class="cnt-num" id="cnt-soloReg">0</span>
             </div>
-            <div class="cnt-sub" id="rate-soloReg">1/-</div>
+            <div class="cnt-sub" id="rate-soloReg">自G 1/-</div>
           </div>
         </label>
         <span class="setting-dot" id="dot-soloReg"></span>
@@ -798,7 +798,7 @@
               <span class="cnt-label">🟡 重複REG</span>
               <span class="cnt-num" id="cnt-dupReg">0</span>
             </div>
-            <div class="cnt-sub" id="rate-dupReg">1/-</div>
+            <div class="cnt-sub" id="rate-dupReg">自G 1/-</div>
           </div>
         </label>
         <span class="setting-dot" id="dot-dupReg"></span>
@@ -812,7 +812,7 @@
           <div class="cnt-btn" style="min-height:58px; flex-direction:row; align-items:center;" id="btn-cherry">
             <div>
               <div class="cnt-label">🍒 チェリー</div>
-              <div class="cnt-sub" id="rate-cherry">1/-</div>
+              <div class="cnt-sub" id="rate-cherry">自G 1/-</div>
             </div>
             <div class="cnt-num" id="cnt-cherry">0</div>
           </div>
@@ -827,7 +827,7 @@
       <span class="legend-item"><i class="legend-swatch" style="background:#eab308;"></i>3</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#22c55e;"></i>4</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#ef4444;"></i>5</span>
-      <span class="legend-item"><i class="legend-swatch" style="background:linear-gradient(135deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7);"></i>6（最尤表示）</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:linear-gradient(135deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7);"></i>6（自G最尤）</span>
     </div>
 
     <div class="card">
@@ -854,7 +854,7 @@
   <section id="tab-bayes" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>📊 ベイズ設定期待度</span>
+        <span>📊 ベイズ設定期待度（自G基準）</span>
         <span id="bayesSummary">-</span>
       </div>
       <div class="prob-bars" id="probBars"></div>
@@ -862,7 +862,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📋 実測 vs 設定1〜6 理論値</span>
+        <span>📋 実測（自G基準） vs 設定1〜6 理論値</span>
         <span id="tableMachineName">-</span>
       </div>
       <div class="table-wrap">
@@ -870,7 +870,7 @@
           <thead>
             <tr>
               <th>項目</th>
-              <th>実測</th>
+              <th>自G実測</th>
               <th>設1</th>
               <th>設2</th>
               <th>設3</th>
@@ -1247,12 +1247,16 @@ function doUndo() {
   renderAll();
 }
 
+// Self-Game Bayesian Setting Estimation
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
-  const G = Math.max(1, state.games);
-  const logScores = [];
+  const selfG = Math.max(0, state.selfGames || 0);
+  if (selfG <= 0) {
+    return { probs: [...ph.weights], bestSetting: 1, hasSelfG: false };
+  }
 
+  const logScores = [];
   for (let s = 0; s < 6; s++) {
     let lp = Math.log(Math.max(1e-6, ph.weights[s]));
     const items = [
@@ -1266,7 +1270,7 @@ function computeBayes() {
     for (const [k, p] of items) {
       const c = state[k] || 0;
       const rate = Math.min(0.45, Math.max(1e-5, p));
-      lp += c * Math.log(rate) + Math.max(0, G - c) * Math.log(1 - rate);
+      lp += c * Math.log(rate) + Math.max(0, selfG - c) * Math.log(1 - rate);
     }
     logScores.push(lp);
   }
@@ -1279,7 +1283,7 @@ function computeBayes() {
   for (let i = 1; i < 6; i++) {
     if (probs[i] > probs[bestIdx]) bestIdx = i;
   }
-  return { probs, bestSetting: bestIdx + 1 };
+  return { probs, bestSetting: bestIdx + 1, hasSelfG: true };
 }
 
 function computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff) {
@@ -1363,12 +1367,11 @@ function renderAiSettingEstimate() {
   }).join("");
 }
 
-function fmtRate(count, games) {
-  if (!count || games <= 0) return "1/-";
-  return "1/" + (games / count).toFixed(1);
+function fmtSelfRate(count, selfGames) {
+  if (!count || !selfGames || selfGames <= 0) return "1/-";
+  return "1/" + (selfGames / count).toFixed(1);
 }
 
-// Build & Copy Consultation Text
 function buildConsultText() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1380,17 +1383,18 @@ function buildConsultText() {
   const rb = state.soloReg + state.dupReg;
   const grape = state.grape;
 
-  const bbRate = fmtRate(bb, totalG);
-  const rbRate = fmtRate(rb, totalG);
-  const grapeRate = fmtRate(grape, totalG);
-  const { bestSetting, probs } = computeBayes();
+  const bbRate = fmtSelfRate(bb, selfG);
+  const rbRate = fmtSelfRate(rb, selfG);
+  const grapeRate = fmtSelfRate(grape, selfG);
+  const { bestSetting, probs, hasSelfG } = computeBayes();
   const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
+  const bayesLabel = hasSelfG ? `自Gベイズ最尤: 設定${bestSetting}（${topPct}%）` : "自Gベイズ: 自G未入力";
 
   return [
     `【${m.name}｜${ph.label}】`,
     `総ゲーム数: ${totalG}G / 自ゲーム数: ${selfG}G / 投資: ¥${yen.toLocaleString()}（${medals}枚）`,
-    `BB: ${bb}回（${bbRate}）/ RB: ${rb}回（${rbRate}）/ ぶどう: ${grape}回（${grapeRate}）`,
-    `ベイズ最尤: 設定${bestSetting}（${topPct}%）`,
+    `BB: ${bb}回（自G ${bbRate}）/ RB: ${rb}回（自G ${rbRate}）/ ぶどう: ${grape}回（自G ${grapeRate}）`,
+    bayesLabel,
     `この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`
   ].join("\n");
 }
@@ -1463,45 +1467,45 @@ function renderAll() {
 
   document.getElementById("undoBtn").textContent = `↩ 戻す (${state.history.length})`;
 
+  const selfG = state.selfGames || 0;
   const bigTotal = state.soloBig + state.dupBig;
   const regTotal = state.soloReg + state.dupReg;
   const bonusTotal = bigTotal + regTotal;
-  const selfG = state.selfGames || 0;
 
-  document.getElementById("statGames").textContent = state.games;
-  document.getElementById("statSelfG").textContent = `自G ${selfG}`;
+  document.getElementById("statSelfGames").textContent = selfG;
+  document.getElementById("statTotalGamesSub").textContent = `総G ${state.games}`;
   document.getElementById("selfGamesDisplay").textContent = `${selfG} G`;
   document.getElementById("totalGamesDisplay").textContent = `${state.games} G`;
   document.getElementById("statBig").textContent = bigTotal;
-  document.getElementById("statBigRate").textContent = fmtRate(bigTotal, state.games);
+  document.getElementById("statBigRate").textContent = `自G ${fmtSelfRate(bigTotal, selfG)}`;
   document.getElementById("statReg").textContent = regTotal;
-  document.getElementById("statRegRate").textContent = fmtRate(regTotal, state.games);
-  document.getElementById("statComb").textContent = fmtRate(bonusTotal, state.games);
+  document.getElementById("statRegRate").textContent = `自G ${fmtSelfRate(regTotal, selfG)}`;
+  document.getElementById("statComb").textContent = fmtSelfRate(bonusTotal, selfG);
 
-  const { probs, bestSetting } = computeBayes();
-  document.getElementById("statBestSet").textContent = `最尤 ${bestSetting}`;
+  const { probs, bestSetting, hasSelfG } = computeBayes();
+  document.getElementById("statBestSet").textContent = hasSelfG ? `自G最尤 ${bestSetting}` : "自G未入力";
 
   document.getElementById("cnt-grape").textContent = state.grape;
-  document.getElementById("grapeRate").textContent = `ぶどう ${fmtRate(state.grape, state.games)}`;
+  document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtSelfRate(state.grape, selfG)}`;
 
   document.getElementById("cnt-soloBig").textContent = state.soloBig;
-  document.getElementById("rate-soloBig").textContent = fmtRate(state.soloBig, state.games);
+  document.getElementById("rate-soloBig").textContent = `自G ${fmtSelfRate(state.soloBig, selfG)}`;
 
   document.getElementById("cnt-dupBig").textContent = state.dupBig;
-  document.getElementById("rate-dupBig").textContent = fmtRate(state.dupBig, state.games);
+  document.getElementById("rate-dupBig").textContent = `自G ${fmtSelfRate(state.dupBig, selfG)}`;
 
   document.getElementById("cnt-soloReg").textContent = state.soloReg;
-  document.getElementById("rate-soloReg").textContent = fmtRate(state.soloReg, state.games);
+  document.getElementById("rate-soloReg").textContent = `自G ${fmtSelfRate(state.soloReg, selfG)}`;
 
   document.getElementById("cnt-dupReg").textContent = state.dupReg;
-  document.getElementById("rate-dupReg").textContent = fmtRate(state.dupReg, state.games);
+  document.getElementById("rate-dupReg").textContent = `自G ${fmtSelfRate(state.dupReg, selfG)}`;
 
   document.getElementById("cnt-cherry").textContent = state.cherry;
-  document.getElementById("rate-cherry").textContent = fmtRate(state.cherry, state.games);
+  document.getElementById("rate-cherry").textContent = `自G ${fmtSelfRate(state.cherry, selfG)}`;
 
   ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"].forEach(k => {
     const dot = document.getElementById("dot-" + k);
-    if (dot) dot.className = "setting-dot dot-" + bestSetting;
+    if (dot) dot.className = "setting-dot dot-" + (hasSelfG ? bestSetting : 1);
   });
 
   const yen = state.investUnits * 1000;
@@ -1512,12 +1516,12 @@ function renderAll() {
   document.getElementById("investMedals").textContent = medals.toLocaleString() + " 枚";
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
-  renderBayesTab(probs, bestSetting, m);
+  renderBayesTab(probs, bestSetting, hasSelfG, selfG, m);
   renderAiSettingEstimate();
   syncHapticInputs();
 }
 
-function renderBayesTab(probs, bestSetting, m) {
+function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
   const bars = document.getElementById("probBars");
   bars.innerHTML = "";
   for (let i = 0; i < 6; i++) {
@@ -1531,10 +1535,11 @@ function renderBayesTab(probs, bestSetting, m) {
     `;
     bars.appendChild(row);
   }
-  document.getElementById("bayesSummary").textContent = `最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`;
-  document.getElementById("tableMachineName").textContent = m.name;
+  document.getElementById("bayesSummary").textContent = hasSelfG
+    ? `自G(${selfG}G) 最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`
+    : "自G未入力（事前分布）";
+  document.getElementById("tableMachineName").textContent = `${m.name}（自G ${selfG}G）`;
 
-  const G = state.games;
   const rowsSpec = [
     ["ぶどう", state.grape, m.grape],
     ["単独BIG", state.soloBig, m.soloBig],
@@ -1545,7 +1550,7 @@ function renderBayesTab(probs, bestSetting, m) {
   ];
 
   document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
-    const actual = fmtRate(cnt, G);
+    const actual = fmtSelfRate(cnt, selfG);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
     return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
   }).join("");
@@ -1572,7 +1577,7 @@ wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
 wireSwitch("sw-cherry", () => applyCounter("cherry", false));
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  if (!confirm("カウント・投資額・履歴をリセットするぞ。いいか？")) return;
+  if (!confirm("カウント・自G・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
   saveState();
