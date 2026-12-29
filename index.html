@@ -746,15 +746,15 @@
   <section id="tab-ai" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>🤖 AI画像読み取り（AQキー／ヘッダー認証対応）</span>
+        <span>🤖 AI画像読み取り（利用可能モデル自動検出）</span>
         <span id="apiStatusBadge" class="badge-warn">未設定</span>
       </div>
 
       <div class="key-row">
-        <input type="text" class="key-input" id="apiKeyInput" placeholder="AQ... または AIza... キーを貼り付け" autocomplete="off">
+        <input type="text" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
         <button type="button" class="pill-btn active" id="saveKeyBtn">保存</button>
       </div>
-      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。x-goog-api-keyヘッダーでネイティブAPIへ送信するぞ。</div>
+      <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。ListModelsで利用可能モデルを自動取得して実行するぞ。</div>
 
       <div class="cam-grid">
         <label class="cam-btn">
@@ -952,7 +952,8 @@ function beep(kind = "tap") {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = kind === "bonus" ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(kind === "bonus" ? 880 : kind === "minus" ? 310 : 540, audioCtx.currentTime);
+    const freq = kind === "bonus" ? 880 : kind === "minus" ? 310 : 540;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (kind === "bonus" ? 0.16 : 0.055));
     osc.connect(gain);
@@ -1339,13 +1340,39 @@ async function fileToResizedBase64(file, maxSide = 1280) {
   });
 }
 
-const MODEL_CANDIDATES = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-2.0-flash"
-];
+async function fetchAvailableModels(apiKey) {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+    method: "GET",
+    headers: {
+      "x-goog-api-key": apiKey
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`ListModels失敗 HTTP ${res.status}: ${data?.error?.message || "不明"}`);
+  }
+  const models = Array.isArray(data.models) ? data.models : [];
+  const usable = models
+    .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+    .map(m => String(m.name || "").replace(/^models\//, ""))
+    .filter(name => name.includes("gemini") && !name.includes("embedding") && !name.includes("imagen") && !name.includes("veo") && !name.includes("tts") && !name.includes("aqa"));
 
-async function callGeminiWithAqHeader(apiKey, base64Data, mimeType) {
+  usable.sort((a, b) => {
+    const score = s => {
+      let sc = 0;
+      if (s.includes("flash")) sc += 50;
+      if (s.includes("2.5")) sc += 20;
+      if (s.includes("2.0")) sc += 15;
+      if (s.includes("lite")) sc += 5;
+      return -sc;
+    };
+    return score(a) - score(b);
+  });
+
+  return usable;
+}
+
+async function callGeminiAutoModel(apiKey, base64Data, mimeType) {
   const prompt = [
     "パチスロ（ジャグラー系）のデータカウンターまたはデータサイト画面の画像から数値を読み取ってJSONのみで返せ。",
     "不明な項目はnullにすること。",
@@ -1364,9 +1391,13 @@ async function callGeminiWithAqHeader(apiKey, base64Data, mimeType) {
     generationConfig: { temperature: 0.1 }
   };
 
-  const logs = [];
+  const candidates = await fetchAvailableModels(apiKey);
+  if (!candidates.length) {
+    throw new Error("このAPIキーで利用可能なgenerateContentモデルが見つからない");
+  }
 
-  for (const model of MODEL_CANDIDATES) {
+  const logs = [];
+  for (const model of candidates.slice(0, 6)) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     try {
       const res = await fetch(url, {
@@ -1377,35 +1408,31 @@ async function callGeminiWithAqHeader(apiKey, base64Data, mimeType) {
         },
         body: JSON.stringify(payload)
       });
-
       const data = await res.json().catch(() => ({}));
       const errMsg = data?.error?.message || "";
-      logs.push(`${model} -> HTTP ${res.status}${errMsg ? " (" + errMsg.slice(0, 60) + ")" : ""}`);
+      logs.push(`${model}->${res.status}`);
 
-      if (res.status === 404) {
+      if (res.status === 404 || res.status === 400) {
         continue;
       }
-
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${errMsg || "応答エラー"}\nログ: ${logs.join(" / ")}`);
+        throw new Error(`HTTP ${res.status}: ${errMsg || "応答エラー"} (${logs.join(", ")})`);
       }
 
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        throw new Error(`JSON抽出失敗: ${rawText.slice(0, 100)}\nログ: ${logs.join(" / ")}`);
+        throw new Error(`JSON抽出失敗: ${rawText.slice(0, 100)}`);
       }
-
-      return { parsed: JSON.parse(jsonMatch[0]), used: model, logs };
+      return { parsed: JSON.parse(jsonMatch[0]), used: model };
     } catch (err) {
       if (String(err?.message || "").includes("HTTP ")) {
         throw err;
       }
-      logs.push(`${model} -> 通信例外 (${err?.message || err})`);
     }
   }
 
-  throw new Error(`全モデル404または通信失敗\nログ: ${logs.join(" / ")}`);
+  throw new Error(`候補モデルで応答できず (${logs.join(", ")})`);
 }
 
 function guessMachineKey(hint) {
@@ -1444,12 +1471,12 @@ async function handleImageFile(file) {
 
   try {
     statusEl.style.color = "#fde047";
-    statusEl.textContent = "画像を圧縮して解析中（x-goog-api-key送信）...";
+    statusEl.textContent = "利用可能モデルを確認して解析中...";
     const b64 = await fileToResizedBase64(file);
     prevEl.src = "data:image/jpeg;base64," + b64;
     prevEl.classList.remove("hidden");
 
-    const { parsed, used } = await callGeminiWithAqHeader(apiKey, b64, "image/jpeg");
+    const { parsed, used } = await callGeminiAutoModel(apiKey, b64, "image/jpeg");
 
     highlightField("fbox-totalG", "in-totalG", parsed.totalG);
     highlightField("fbox-currG", "in-currG", parsed.currG);
@@ -1469,7 +1496,7 @@ async function handleImageFile(file) {
     }
 
     statusEl.style.color = "#34d399";
-    statusEl.textContent = `読取成功（${used}）。黄枠の数値を確認して判定を押せ。`;
+    statusEl.textContent = `読取成功（モデル: ${used}）。黄枠の数値を確認して判定を押せ。`;
     beep("bonus");
   } catch (err) {
     statusEl.style.color = "#fb7185";
