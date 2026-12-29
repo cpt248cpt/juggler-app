@@ -39,6 +39,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Yu Gothic", sans-serif;
     min-height: 100dvh;
     overflow-x: hidden;
+    touch-action: pan-y;
   }
 
   body {
@@ -343,7 +344,6 @@
     pointer-events: none;
   }
 
-  /* Updated safe-to-danger palette */
   .dot-1 { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
   .dot-2 { background: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.8); }
   .dot-3 { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.8); }
@@ -691,10 +691,10 @@
           <span class="g-badge-self" id="selfGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
-          <button type="button" class="mini-btn self-btn" onclick="stepSelfGames(100)">自+100</button>
-          <button type="button" class="mini-btn self-btn" onclick="stepSelfGames(50)">自+50</button>
-          <button type="button" class="mini-btn self-btn" onclick="stepSelfGames(10)">自+10</button>
-          <button type="button" class="mini-btn self-btn" onclick="stepSelfGames(-10)">自-10</button>
+          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:100">自+100</button>
+          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:50">自+50</button>
+          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:10">自+10</button>
+          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:-10">自-10</button>
         </div>
       </div>
 
@@ -704,10 +704,10 @@
           <span class="g-badge-total" id="totalGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
-          <button type="button" class="mini-btn" onclick="stepGames(100)">総+100</button>
-          <button type="button" class="mini-btn" onclick="stepGames(50)">総+50</button>
-          <button type="button" class="mini-btn" onclick="stepGames(10)">総+10</button>
-          <button type="button" class="mini-btn" onclick="stepGames(-10)">総-10</button>
+          <button type="button" class="mini-btn" data-tap-action="totalGames:100">総+100</button>
+          <button type="button" class="mini-btn" data-tap-action="totalGames:50">総+50</button>
+          <button type="button" class="mini-btn" data-tap-action="totalGames:10">総+10</button>
+          <button type="button" class="mini-btn" data-tap-action="totalGames:-10">総-10</button>
         </div>
       </div>
     </div>
@@ -845,8 +845,8 @@
           <div class="invest-sub" id="investCountLabel">0 カウント</div>
         </div>
         <div class="invest-btns">
-          <button type="button" class="inv-minus" onclick="stepInvest(-1)">−</button>
-          <button type="button" class="inv-plus" onclick="stepInvest(1)">+¥1,000 (50枚)</button>
+          <button type="button" class="inv-minus" data-tap-action="invest:-1">−</button>
+          <button type="button" class="inv-plus" data-tap-action="invest:1">+¥1,000 (50枚)</button>
         </div>
       </div>
 
@@ -1069,6 +1069,7 @@ const PHASES = {
 
 const STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
+const SCROLL_MOVE_THRESHOLD = 9; // px
 
 const defaultState = () => ({
   machine: "my6",
@@ -1093,6 +1094,52 @@ const defaultState = () => ({
 
 let state = loadState();
 let audioCtx = null;
+
+// Scroll-vs-tap guard state
+let touchStartX = 0;
+let touchStartY = 0;
+let touchMovedTooMuch = false;
+let suppressNextInputEvent = false;
+
+window.addEventListener("touchstart", (e) => {
+  const t = e.touches && e.touches[0];
+  if (!t) return;
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+  touchMovedTooMuch = false;
+}, { passive: true });
+
+window.addEventListener("touchmove", (e) => {
+  if (touchMovedTooMuch) return;
+  const t = e.touches && e.touches[0];
+  if (!t) return;
+  const dx = Math.abs(t.clientX - touchStartX);
+  const dy = Math.abs(t.clientY - touchStartY);
+  if (dx >= SCROLL_MOVE_THRESHOLD || dy >= SCROLL_MOVE_THRESHOLD) {
+    touchMovedTooMuch = true;
+    suppressNextInputEvent = true;
+  }
+}, { passive: true });
+
+window.addEventListener("touchend", () => {
+  if (touchMovedTooMuch) {
+    setTimeout(() => {
+      suppressNextInputEvent = false;
+      touchMovedTooMuch = false;
+    }, 80);
+  } else {
+    suppressNextInputEvent = false;
+  }
+}, { passive: true });
+
+window.addEventListener("touchcancel", () => {
+  touchMovedTooMuch = false;
+  suppressNextInputEvent = false;
+}, { passive: true });
+
+function shouldBlockAsScroll() {
+  return touchMovedTooMuch || suppressNextInputEvent;
+}
 
 function loadState() {
   try {
@@ -1282,6 +1329,22 @@ function doUndo() {
   renderAll();
 }
 
+// Bind scroll-safe tap buttons
+document.querySelectorAll("[data-tap-action]").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    if (shouldBlockAsScroll()) {
+      e.preventDefault();
+      return;
+    }
+    const spec = btn.getAttribute("data-tap-action") || "";
+    const [kind, rawNum] = spec.split(":");
+    const num = Number(rawNum) || 0;
+    if (kind === "selfGames") stepSelfGames(num);
+    else if (kind === "totalGames") stepGames(num);
+    else if (kind === "invest") stepInvest(num);
+  });
+});
+
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1462,7 +1525,11 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-document.getElementById("copyConsultBtn").addEventListener("click", async () => {
+document.getElementById("copyConsultBtn").addEventListener("click", async (e) => {
+  if (shouldBlockAsScroll()) {
+    e.preventDefault();
+    return;
+  }
   const toast = document.getElementById("copyToast");
   const txt = buildConsultText();
   const ok = await copyTextToClipboard(txt);
@@ -1587,7 +1654,7 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
   ];
 
   document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
-    const actual = fmtRate(cnt, selfG);
+    const actual = fmtSelfRate(cnt, selfG);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
     return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
   }).join("");
@@ -1596,7 +1663,13 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
 function wireSwitch(swId, fn) {
   const sw = document.getElementById(swId);
   if (!sw) return;
-  sw.addEventListener("change", fn);
+  sw.addEventListener("change", (e) => {
+    if (shouldBlockAsScroll()) {
+      e.preventDefault();
+      return;
+    }
+    fn();
+  });
 }
 
 wireSwitch("sw-mode", () => {
@@ -1613,7 +1686,11 @@ wireSwitch("sw-soloReg", () => applyCounter("soloReg", true));
 wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
 wireSwitch("sw-cherry", () => applyCounter("cherry", false));
 
-document.getElementById("resetBtn").addEventListener("click", () => {
+document.getElementById("resetBtn").addEventListener("click", (e) => {
+  if (shouldBlockAsScroll()) {
+    e.preventDefault();
+    return;
+  }
   if (!confirm("カウント・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
@@ -1621,13 +1698,15 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   renderAll();
 });
 
-document.getElementById("soundToggle").addEventListener("click", () => {
+document.getElementById("soundToggle").addEventListener("click", (e) => {
+  if (shouldBlockAsScroll()) return;
   state.soundOn = !state.soundOn;
   saveState();
   renderAll();
 });
 
-document.getElementById("hapticToggle").addEventListener("click", () => {
+document.getElementById("hapticToggle").addEventListener("click", (e) => {
+  if (shouldBlockAsScroll()) return;
   state.hapticOn = !state.hapticOn;
   saveState();
   renderAll();
@@ -1660,7 +1739,8 @@ pSel.addEventListener("change", () => {
 });
 
 document.querySelectorAll(".nav-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
+    if (shouldBlockAsScroll()) return;
     const target = btn.dataset.tab;
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
     ["counter", "bayes", "ai"].forEach(t => {
