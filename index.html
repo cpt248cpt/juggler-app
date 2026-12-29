@@ -201,7 +201,8 @@
     gap: 6px;
   }
 
-  .mini-btn {
+  .mini-face {
+    width: 100%;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(255, 255, 255, 0.05);
     color: var(--text);
@@ -209,15 +210,14 @@
     padding: 7px 4px;
     font-size: 11px;
     font-weight: 800;
-    cursor: pointer;
+    text-align: center;
+    display: block;
   }
 
-  .mini-btn.self-btn {
+  .mini-face.self-btn {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.04));
   }
-
-  .mini-btn:active { transform: scale(0.96); }
 
   .ctrl-bar {
     display: grid;
@@ -397,7 +397,7 @@
   .invest-alert { color: #fb7185; }
   .invest-btns { display: flex; align-items: center; gap: 6px; }
 
-  .inv-minus {
+  .inv-minus-face {
     width: 44px;
     height: 44px;
     border-radius: 12px;
@@ -406,9 +406,12 @@
     color: var(--text);
     font-size: 18px;
     font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .inv-plus {
+  .inv-plus-face {
     min-width: 118px;
     height: 44px;
     padding: 0 12px;
@@ -418,9 +421,12 @@
     color: #fff;
     font-size: 13px;
     font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .copy-btn {
+  .copy-face {
     width: 100%;
     border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
     background: color-mix(in srgb, var(--accent) 18%, rgba(18, 14, 30, 0.95));
@@ -429,15 +435,12 @@
     padding: 10px 12px;
     font-size: 12px;
     font-weight: 900;
-    cursor: pointer;
-    margin-top: 8px;
+    text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
-
-  .copy-btn:active { transform: scale(0.98); }
 
   .copy-toast {
     margin-top: 6px;
@@ -547,7 +550,7 @@
     -webkit-user-select: text;
   }
 
-  .primary-btn {
+  .primary-face {
     width: 100%;
     border: none;
     border-radius: 12px;
@@ -556,7 +559,8 @@
     font-weight: 900;
     color: #fff;
     background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    cursor: pointer;
+    text-align: center;
+    display: block;
     margin-top: 6px;
   }
 
@@ -650,8 +654,14 @@
       <span>JUGGLER PRO</span>
     </div>
     <div class="toggles">
-      <button type="button" class="pill-btn active" id="soundToggle">🔊 音ON</button>
-      <button type="button" class="pill-btn active" id="hapticToggle">📳 振動ON</button>
+      <label class="haptic-wrap haptic-live" style="width:auto;">
+        <input type="checkbox" switch id="sw-sound">
+        <span class="pill-btn active" id="soundToggle">🔊 音ON</span>
+      </label>
+      <label class="haptic-wrap haptic-live" style="width:auto;">
+        <input type="checkbox" switch id="sw-haptic">
+        <span class="pill-btn active" id="hapticToggle">📳 振動ON</span>
+      </label>
     </div>
   </div>
 
@@ -691,10 +701,10 @@
           <span class="g-badge-self" id="selfGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
-          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:100">自+100</button>
-          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:50">自+50</button>
-          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:10">自+10</button>
-          <button type="button" class="mini-btn self-btn" data-tap-action="selfGames:-10">自-10</button>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self100"><span class="mini-face self-btn">自+100</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self50"><span class="mini-face self-btn">自+50</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-self10"><span class="mini-face self-btn">自+10</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-selfM10"><span class="mini-face self-btn">自-10</span></label>
         </div>
       </div>
 
@@ -704,10 +714,10 @@
           <span class="g-badge-total" id="totalGamesDisplay">0 G</span>
         </div>
         <div class="game-step-row">
-          <button type="button" class="mini-btn" data-tap-action="totalGames:100">総+100</button>
-          <button type="button" class="mini-btn" data-tap-action="totalGames:50">総+50</button>
-          <button type="button" class="mini-btn" data-tap-action="totalGames:10">総+10</button>
-          <button type="button" class="mini-btn" data-tap-action="totalGames:-10">総-10</button>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot100"><span class="mini-face">総+100</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot50"><span class="mini-face">総+50</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-tot10"><span class="mini-face">総+10</span></label>
+          <label class="haptic-wrap haptic-live"><input type="checkbox" switch id="sw-totM10"><span class="mini-face">総-10</span></label>
         </div>
       </div>
     </div>
@@ -723,7 +733,10 @@
         <div class="action-btn" id="undoBtn">↩ 戻す (0)</div>
       </label>
 
-      <button type="button" class="action-btn danger" id="resetBtn">🗑 リセット</button>
+      <label class="haptic-wrap haptic-live" id="wrap-reset">
+        <input type="checkbox" switch id="sw-reset">
+        <div class="action-btn danger" id="resetBtn">🗑 リセット</div>
+      </label>
     </div>
 
     <div class="grape-card" id="card-grape">
@@ -845,12 +858,21 @@
           <div class="invest-sub" id="investCountLabel">0 カウント</div>
         </div>
         <div class="invest-btns">
-          <button type="button" class="inv-minus" data-tap-action="invest:-1">−</button>
-          <button type="button" class="inv-plus" data-tap-action="invest:1">+¥1,000 (50枚)</button>
+          <label class="haptic-wrap haptic-live" style="width:auto;">
+            <input type="checkbox" switch id="sw-invMinus">
+            <span class="inv-minus-face">−</span>
+          </label>
+          <label class="haptic-wrap haptic-live" style="width:auto;">
+            <input type="checkbox" switch id="sw-invPlus">
+            <span class="inv-plus-face">+¥1,000 (50枚)</span>
+          </label>
         </div>
       </div>
 
-      <button type="button" class="copy-btn" id="copyConsultBtn">📋 現状データを相談用にコピー</button>
+      <label class="haptic-wrap haptic-live" style="margin-top:8px;">
+        <input type="checkbox" switch id="sw-copy">
+        <span class="copy-face" id="copyConsultBtn">📋 現状データを相談用にコピー</span>
+      </label>
       <div class="copy-toast" id="copyToast"></div>
     </div>
   </section>
@@ -898,7 +920,10 @@
 
       <div class="key-row">
         <input type="text" class="key-input" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off">
-        <button type="button" class="pill-btn active" id="saveKeyBtn">保存</button>
+        <label class="haptic-wrap haptic-live" style="width:auto;">
+          <input type="checkbox" switch id="sw-saveKey">
+          <span class="pill-btn active" id="saveKeyBtn">保存</span>
+        </label>
       </div>
       <div style="font-size:10px; color:var(--muted);">※端末内（localStorage）のみに保存。数値優先＋スランプグラフ目盛りから差枚を自動推定するぞ。</div>
 
@@ -957,12 +982,18 @@
         <div class="est-mini-bars" id="aiEstBars"></div>
       </div>
 
-      <button type="button" class="primary-btn" id="judgeBtn">⚡ 後ヅモ判定を実行</button>
+      <label class="haptic-wrap haptic-live">
+        <input type="checkbox" switch id="sw-judge">
+        <span class="primary-face" id="judgeBtn">⚡ 後ヅモ判定を実行</span>
+      </label>
 
       <div id="judgeResult" class="judge-box hidden">
         <div class="judge-verdict" id="verdictText">-</div>
         <div id="verdictDetail" style="font-size:12px; line-height:1.5; color:#cbd5e1;"></div>
-        <button type="button" class="primary-btn" id="handoffBtn" style="margin-top:10px;">🎰 この台に座る（累計G・BB・RBへ引き継ぎ）</button>
+        <label class="haptic-wrap haptic-live" style="margin-top:10px;">
+          <input type="checkbox" switch id="sw-handoff">
+          <span class="primary-face" id="handoffBtn">🎰 この台に座る（累計G・BB・RBへ引き継ぎ）</span>
+        </label>
       </div>
     </div>
   </section>
@@ -1069,7 +1100,7 @@ const PHASES = {
 
 const STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
-const SCROLL_MOVE_THRESHOLD = 9; // px
+const SCROLL_MOVE_THRESHOLD = 9;
 
 const defaultState = () => ({
   machine: "my6",
@@ -1095,7 +1126,6 @@ const defaultState = () => ({
 let state = loadState();
 let audioCtx = null;
 
-// Scroll-vs-tap guard state
 let touchStartX = 0;
 let touchStartY = 0;
 let touchMovedTooMuch = false;
@@ -1329,22 +1359,6 @@ function doUndo() {
   renderAll();
 }
 
-// Bind scroll-safe tap buttons
-document.querySelectorAll("[data-tap-action]").forEach(btn => {
-  btn.addEventListener("click", (e) => {
-    if (shouldBlockAsScroll()) {
-      e.preventDefault();
-      return;
-    }
-    const spec = btn.getAttribute("data-tap-action") || "";
-    const [kind, rawNum] = spec.split(":");
-    const num = Number(rawNum) || 0;
-    if (kind === "selfGames") stepSelfGames(num);
-    else if (kind === "totalGames") stepGames(num);
-    else if (kind === "invest") stepInvest(num);
-  });
-});
-
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1525,11 +1539,7 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-document.getElementById("copyConsultBtn").addEventListener("click", async (e) => {
-  if (shouldBlockAsScroll()) {
-    e.preventDefault();
-    return;
-  }
+async function runCopyConsult() {
   const toast = document.getElementById("copyToast");
   const txt = buildConsultText();
   const ok = await copyTextToClipboard(txt);
@@ -1545,7 +1555,7 @@ document.getElementById("copyConsultBtn").addEventListener("click", async (e) =>
   setTimeout(() => {
     toast.textContent = "";
   }, 3200);
-});
+}
 
 function renderAll() {
   const m = MACHINES[state.machine];
@@ -1654,7 +1664,7 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
   ];
 
   document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
-    const actual = fmtSelfRate(cnt, selfG);
+    const actual = fmtRate(cnt, selfG);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
     return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
   }).join("");
@@ -1672,6 +1682,29 @@ function wireSwitch(swId, fn) {
   });
 }
 
+// Top toggles
+wireSwitch("sw-sound", () => {
+  state.soundOn = !state.soundOn;
+  saveState();
+  renderAll();
+});
+wireSwitch("sw-haptic", () => {
+  state.hapticOn = !state.hapticOn;
+  saveState();
+  renderAll();
+});
+
+// Self G & Total G switches
+wireSwitch("sw-self100", () => stepSelfGames(100));
+wireSwitch("sw-self50", () => stepSelfGames(50));
+wireSwitch("sw-self10", () => stepSelfGames(10));
+wireSwitch("sw-selfM10", () => stepSelfGames(-10));
+wireSwitch("sw-tot100", () => stepGames(100));
+wireSwitch("sw-tot50", () => stepGames(50));
+wireSwitch("sw-tot10", () => stepGames(10));
+wireSwitch("sw-totM10", () => stepGames(-10));
+
+// Mode / Undo / Reset switches
 wireSwitch("sw-mode", () => {
   state.minusMode = !state.minusMode;
   beep("tap");
@@ -1679,18 +1712,7 @@ wireSwitch("sw-mode", () => {
   renderAll();
 });
 wireSwitch("sw-undo", doUndo);
-wireSwitch("sw-grape", () => applyCounter("grape", false));
-wireSwitch("sw-soloBig", () => applyCounter("soloBig", true));
-wireSwitch("sw-dupBig", () => applyCounter("dupBig", true));
-wireSwitch("sw-soloReg", () => applyCounter("soloReg", true));
-wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
-wireSwitch("sw-cherry", () => applyCounter("cherry", false));
-
-document.getElementById("resetBtn").addEventListener("click", (e) => {
-  if (shouldBlockAsScroll()) {
-    e.preventDefault();
-    return;
-  }
+wireSwitch("sw-reset", () => {
   if (!confirm("カウント・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
@@ -1698,18 +1720,118 @@ document.getElementById("resetBtn").addEventListener("click", (e) => {
   renderAll();
 });
 
-document.getElementById("soundToggle").addEventListener("click", (e) => {
-  if (shouldBlockAsScroll()) return;
-  state.soundOn = !state.soundOn;
-  saveState();
-  renderAll();
+// Counters
+wireSwitch("sw-grape", () => applyCounter("grape", false));
+wireSwitch("sw-soloBig", () => applyCounter("soloBig", true));
+wireSwitch("sw-dupBig", () => applyCounter("dupBig", true));
+wireSwitch("sw-soloReg", () => applyCounter("soloReg", true));
+wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
+wireSwitch("sw-cherry", () => applyCounter("cherry", false));
+
+// Invest & Copy switches
+wireSwitch("sw-invMinus", () => stepInvest(-1));
+wireSwitch("sw-invPlus", () => stepInvest(1));
+wireSwitch("sw-copy", runCopyConsult);
+
+// AI Tab switches
+wireSwitch("sw-saveKey", () => {
+  const cleaned = apiKeyInput.value.trim().replace(/\s+/g, "");
+  apiKeyInput.value = cleaned;
+  localStorage.setItem(API_KEY_STORAGE, cleaned);
+  refreshApiBadge();
+  beep("tap");
 });
 
-document.getElementById("hapticToggle").addEventListener("click", (e) => {
-  if (shouldBlockAsScroll()) return;
-  state.hapticOn = !state.hapticOn;
+wireSwitch("sw-judge", () => {
+  const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
+  const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
+  const big = Math.max(0, Number(document.getElementById("in-big").value) || 0);
+  const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
+  const diffRaw = document.getElementById("in-diff").value.trim();
+  const hasDiff = diffRaw !== "" && !Number.isNaN(Number(diffRaw));
+  const diff = hasDiff ? Number(diffRaw) : 0;
+
+  const m = MACHINES[state.machine];
+  const ph = PHASES[state.phase];
+  const bonus = big + reg;
+  const comb = bonus > 0 && totalG > 0 ? (totalG / bonus).toFixed(1) : "-";
+  const regRate = reg > 0 && totalG > 0 ? (totalG / reg).toFixed(1) : "-";
+  const est = computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff);
+  const pctList = est.probs.map((p, i) => `設${i + 1}:${(p * 100).toFixed(0)}%`).join(" ");
+
+  let estGrape = null;
+  let estGrapeRate = "-";
+  if (hasDiff && totalG >= 500) {
+    const netOut = big * 252 + reg * 96 + diff;
+    const grapeMedals = Math.max(0, Math.round((netOut - totalG * 1.45) * 0.42));
+    estGrape = grapeMedals > 0 ? Math.round(grapeMedals / 8) : 0;
+    if (estGrape > 0) estGrapeRate = "1/" + (totalG / estGrape).toFixed(1);
+  }
+
+  let score = 0;
+  if (totalG >= 3000) score += 15;
+  if (reg > 0 && totalG / reg <= 330) score += 25;
+  else if (reg > 0 && totalG / reg <= 380) score += 12;
+  if (bonus > 0 && totalG / bonus <= 135) score += 20;
+  else if (bonus > 0 && totalG / bonus <= 150) score += 10;
+  if (ph.isXPre) score -= 25;
+  if (totalG < 2500) score -= 10;
+
+  let verdict = "検討可（様子見）";
+  let color = "#facc15";
+  if (score >= 40 && !ph.isXPre) {
+    verdict = "GO（攻め圏内）";
+    color = "#34d399";
+  } else if (score <= 0 || ph.isXPre) {
+    verdict = "見送り（警戒・深追い禁物）";
+    color = "#fb7185";
+  }
+
+  const box = document.getElementById("judgeResult");
+  const vText = document.getElementById("verdictText");
+  const vDet = document.getElementById("verdictDetail");
+  box.classList.remove("hidden");
+  vText.textContent = verdict;
+  vText.style.color = color;
+
+  const lines = [
+    `・機種／状況: ${m.name} ／ ${ph.label}`,
+    `・推定設定: <b>${est.label}</b>（${pctList}）`,
+    `・累計: ${totalG}G（現在 ${currG}G）／ 累計BB ${big}・累計RB ${reg}`,
+    `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
+    hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
+    ph.isXPre ? "⚠️ 翌強前日フェーズのため回収・抑えめに警戒しろ" : (totalG < 3000 ? "⚠️ 試行G浅めのためサンプル不足に注意" : "・サンプル十分")
+  ];
+  vDet.innerHTML = lines.join("<br>");
+  beep("tap");
+});
+
+wireSwitch("sw-handoff", () => {
+  const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
+  const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
+  const big = Math.max(0, Number(document.getElementById("in-big").value) || 0);
+  const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
+
+  state.games = totalG;
+  state.cumBig = big;
+  state.cumReg = reg;
+  state.selfGames = 0;
+  state.currG = currG;
+  state.soloBig = 0;
+  state.dupBig = 0;
+  state.soloReg = 0;
+  state.dupReg = 0;
+  state.grape = 0;
+  state.cherry = 0;
+  state.history = [];
   saveState();
   renderAll();
+  beep("bonus");
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "counter"));
+  ["counter", "bayes", "ai"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== "counter");
+  });
 });
 
 const mSel = document.getElementById("machineSelect");
@@ -1763,14 +1885,6 @@ function refreshApiBadge() {
     apiBadge.className = "badge-warn";
   }
 }
-
-document.getElementById("saveKeyBtn").addEventListener("click", () => {
-  const cleaned = apiKeyInput.value.trim().replace(/\s+/g, "");
-  apiKeyInput.value = cleaned;
-  localStorage.setItem(API_KEY_STORAGE, cleaned);
-  refreshApiBadge();
-  beep("tap");
-});
 
 async function fileToResizedBase64(file, maxSide = 1400) {
   return new Promise((resolve, reject) => {
@@ -1993,98 +2107,6 @@ async function handleImageFile(file) {
 
 document.getElementById("camInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
 document.getElementById("fileInput").addEventListener("change", e => handleImageFile(e.target.files?.[0]));
-
-document.getElementById("judgeBtn").addEventListener("click", () => {
-  const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
-  const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
-  const big = Math.max(0, Number(document.getElementById("in-big").value) || 0);
-  const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
-  const diffRaw = document.getElementById("in-diff").value.trim();
-  const hasDiff = diffRaw !== "" && !Number.isNaN(Number(diffRaw));
-  const diff = hasDiff ? Number(diffRaw) : 0;
-
-  const m = MACHINES[state.machine];
-  const ph = PHASES[state.phase];
-  const bonus = big + reg;
-  const comb = bonus > 0 && totalG > 0 ? (totalG / bonus).toFixed(1) : "-";
-  const regRate = reg > 0 && totalG > 0 ? (totalG / reg).toFixed(1) : "-";
-  const est = computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff);
-  const pctList = est.probs.map((p, i) => `設${i + 1}:${(p * 100).toFixed(0)}%`).join(" ");
-
-  let estGrape = null;
-  let estGrapeRate = "-";
-  if (hasDiff && totalG >= 500) {
-    const netOut = big * 252 + reg * 96 + diff;
-    const grapeMedals = Math.max(0, Math.round((netOut - totalG * 1.45) * 0.42));
-    estGrape = grapeMedals > 0 ? Math.round(grapeMedals / 8) : 0;
-    if (estGrape > 0) estGrapeRate = "1/" + (totalG / estGrape).toFixed(1);
-  }
-
-  let score = 0;
-  if (totalG >= 3000) score += 15;
-  if (reg > 0 && totalG / reg <= 330) score += 25;
-  else if (reg > 0 && totalG / reg <= 380) score += 12;
-  if (bonus > 0 && totalG / bonus <= 135) score += 20;
-  else if (bonus > 0 && totalG / bonus <= 150) score += 10;
-  if (ph.isXPre) score -= 25;
-  if (totalG < 2500) score -= 10;
-
-  let verdict = "検討可（様子見）";
-  let color = "#facc15";
-  if (score >= 40 && !ph.isXPre) {
-    verdict = "GO（攻め圏内）";
-    color = "#34d399";
-  } else if (score <= 0 || ph.isXPre) {
-    verdict = "見送り（警戒・深追い禁物）";
-    color = "#fb7185";
-  }
-
-  const box = document.getElementById("judgeResult");
-  const vText = document.getElementById("verdictText");
-  const vDet = document.getElementById("verdictDetail");
-  box.classList.remove("hidden");
-  vText.textContent = verdict;
-  vText.style.color = color;
-
-  const lines = [
-    `・機種／状況: ${m.name} ／ ${ph.label}`,
-    `・推定設定: <b>${est.label}</b>（${pctList}）`,
-    `・累計: ${totalG}G（現在 ${currG}G）／ 累計BB ${big}・累計RB ${reg}`,
-    `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
-    hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
-    ph.isXPre ? "⚠️ 翌強前日フェーズのため回収・抑えめに警戒しろ" : (totalG < 3000 ? "⚠️ 試行G浅めのためサンプル不足に注意" : "・サンプル十分")
-  ];
-  vDet.innerHTML = lines.join("<br>");
-  beep("tap");
-});
-
-document.getElementById("handoffBtn").addEventListener("click", () => {
-  const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
-  const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
-  const big = Math.max(0, Number(document.getElementById("in-big").value) || 0);
-  const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
-
-  state.games = totalG;
-  state.cumBig = big;
-  state.cumReg = reg;
-  state.selfGames = 0;
-  state.currG = currG;
-  state.soloBig = 0;
-  state.dupBig = 0;
-  state.soloReg = 0;
-  state.dupReg = 0;
-  state.grape = 0;
-  state.cherry = 0;
-  state.history = [];
-  saveState();
-  renderAll();
-  beep("bonus");
-
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "counter"));
-  ["counter", "bayes", "ai"].forEach(t => {
-    document.getElementById("tab-" + t).classList.toggle("hidden", t !== "counter");
-  });
-});
 
 refreshApiBadge();
 renderAll();
