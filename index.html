@@ -546,6 +546,17 @@
     pointer-events: none;
   }
 
+  .inline-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .dot-0 { background: #475569; border-color: rgba(255, 255, 255, 0.35); box-shadow: none; opacity: 0.75; }
   .dot-1 { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
   .dot-2 { background: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.8); }
   .dot-3 { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.8); }
@@ -895,8 +906,8 @@
         </div>
         <div class="self-hero-right">
           <div class="best-set-pill">
-            <span class="best-set-dot dot-1" id="heroBestDot"></span>
-            <span id="statBestSet">自G最尤 設1</span>
+            <span class="best-set-dot dot-0" id="heroBestDot"></span>
+            <span id="statBestSet">自G未入力</span>
           </div>
           <div class="self-comb-sub" id="statSelfComb">自合算 1/-</div>
         </div>
@@ -1006,7 +1017,7 @@
           <div class="grape-count" id="cnt-grape">0</div>
         </div>
       </label>
-      <span class="setting-dot" id="dot-grape"></span>
+      <span class="setting-dot dot-0" id="dot-grape"></span>
     </div>
 
     <div class="sub-grid">
@@ -1021,7 +1032,7 @@
             <div class="cnt-sub" id="rate-soloBig">自G 1/-</div>
           </div>
         </label>
-        <span class="setting-dot" id="dot-soloBig"></span>
+        <span class="setting-dot dot-0" id="dot-soloBig"></span>
       </div>
 
       <div id="card-dupBig" style="position:relative;">
@@ -1035,7 +1046,7 @@
             <div class="cnt-sub" id="rate-dupBig">自G 1/-</div>
           </div>
         </label>
-        <span class="setting-dot" id="dot-dupBig"></span>
+        <span class="setting-dot dot-0" id="dot-dupBig"></span>
       </div>
 
       <div id="card-soloReg" style="position:relative;">
@@ -1049,7 +1060,7 @@
             <div class="cnt-sub" id="rate-soloReg">自G 1/-</div>
           </div>
         </label>
-        <span class="setting-dot" id="dot-soloReg"></span>
+        <span class="setting-dot dot-0" id="dot-soloReg"></span>
       </div>
 
       <div id="card-dupReg" style="position:relative;">
@@ -1063,7 +1074,7 @@
             <div class="cnt-sub" id="rate-dupReg">自G 1/-</div>
           </div>
         </label>
-        <span class="setting-dot" id="dot-dupReg"></span>
+        <span class="setting-dot dot-0" id="dot-dupReg"></span>
       </div>
     </div>
 
@@ -1079,11 +1090,12 @@
             <div class="cnt-num" id="cnt-cherry">0</div>
           </div>
         </label>
-        <span class="setting-dot" id="dot-cherry"></span>
+        <span class="setting-dot dot-0" id="dot-cherry"></span>
       </div>
     </div>
 
     <div class="legend-line">
+      <span class="legend-item"><i class="legend-swatch" style="background:#475569;"></i>未</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#ef4444;"></i>1(危険)</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#f97316;"></i>2</span>
       <span class="legend-item"><i class="legend-swatch" style="background:#eab308;"></i>3</span>
@@ -1659,6 +1671,22 @@ function doUndo() {
   renderAll();
 }
 
+// 各小役・ボーナス単体の設定水準（0=未判定, 1〜6=単体設定水準）
+function getItemSettingLevel(key, count, selfG, m) {
+  if (!selfG || selfG <= 0) return 0;
+  const rates = m[key];
+  if (!rates || rates.length !== 6) return 0;
+  if (!count || count <= 0) {
+    const set6Denom = 1 / rates[5];
+    return selfG >= set6Denom ? 1 : 0;
+  }
+  const actualRate = count / selfG;
+  for (let s = 5; s >= 1; s--) {
+    if (actualRate >= rates[s] - 1e-9) return s + 1;
+  }
+  return 1;
+}
+
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -1951,10 +1979,10 @@ function renderAll() {
   document.getElementById("statCumReg").textContent = cumReg;
   document.getElementById("statCumRegRate").textContent = `総G ${fmtRate(cumReg, totalG)}`;
 
+  // 最上段のみ総合ベイズ最尤を表示
   const { probs, bestSetting, hasSelfG } = computeBayes();
-  const dispSet = hasSelfG ? bestSetting : 1;
   document.getElementById("statBestSet").textContent = hasSelfG ? `自G最尤 設${bestSetting}` : "自G未入力";
-  document.getElementById("heroBestDot").className = "best-set-dot dot-" + dispSet;
+  document.getElementById("heroBestDot").className = "best-set-dot dot-" + (hasSelfG ? bestSetting : 0);
   document.getElementById("statSelfComb").textContent = `自合算 ${fmtRate(selfBonusTotal, selfG)}`;
 
   document.getElementById("cnt-grape").textContent = state.grape;
@@ -1975,9 +2003,12 @@ function renderAll() {
   document.getElementById("cnt-cherry").textContent = state.cherry;
   document.getElementById("rate-cherry").textContent = `自G ${fmtRate(state.cherry, selfG)}`;
 
+  // 各小役・ボーナス単体の数値でドット色付け
   ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"].forEach(k => {
     const dot = document.getElementById("dot-" + k);
-    if (dot) dot.className = "setting-dot dot-" + dispSet;
+    if (!dot) return;
+    const lv = getItemSettingLevel(k, state[k] || 0, selfG, m);
+    dot.className = "setting-dot dot-" + lv;
   });
 
   const yen = state.investUnits * 1000;
@@ -2014,18 +2045,19 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
   document.getElementById("tableMachineName").textContent = `${m.name}（自G ${selfG}G）`;
 
   const rowsSpec = [
-    ["ぶどう", state.grape, m.grape],
-    ["単独BIG", state.soloBig, m.soloBig],
-    ["重複BIG", state.dupBig, m.dupBig],
-    ["単独REG", state.soloReg, m.soloReg],
-    ["重複REG", state.dupReg, m.dupReg],
-    ["チェリー", state.cherry, m.cherry]
+    ["grape", "ぶどう", state.grape, m.grape],
+    ["soloBig", "単独BIG", state.soloBig, m.soloBig],
+    ["dupBig", "重複BIG", state.dupBig, m.dupBig],
+    ["soloReg", "単独REG", state.soloReg, m.soloReg],
+    ["dupReg", "重複REG", state.dupReg, m.dupReg],
+    ["cherry", "チェリー", state.cherry, m.cherry]
   ];
 
-  document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
+  document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([key, label, cnt, arr]) => {
     const actual = fmtRate(cnt, selfG);
+    const lv = getItemSettingLevel(key, cnt, selfG, m);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
-    return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
+    return `<tr><td><b>${label}</b></td><td><span class="inline-dot dot-${lv}"></span>${actual}</td>${tds}</tr>`;
   }).join("");
 }
 
