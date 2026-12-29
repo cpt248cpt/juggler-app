@@ -157,7 +157,7 @@
     background: rgba(12, 10, 22, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 11px;
-    padding: 7px 6px;
+    padding: 7px 5px;
     text-align: center;
   }
 
@@ -660,24 +660,24 @@
     <div class="card">
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">自ゲーム数</div>
-          <div class="stat-val" id="statSelfGames">0</div>
-          <div class="stat-sub" id="statTotalGamesSub">総G 0</div>
+          <div class="stat-label">総回転G</div>
+          <div class="stat-val" id="statTotalGames">0</div>
+          <div class="stat-sub" id="statSelfGSub">自G 0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">BIG合算</div>
-          <div class="stat-val" id="statBig">0</div>
-          <div class="stat-sub" id="statBigRate">1/-</div>
+          <div class="stat-label">累計BB</div>
+          <div class="stat-val" id="statCumBig">0</div>
+          <div class="stat-sub" id="statCumBigRate">総G 1/-</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">REG合算</div>
-          <div class="stat-val" id="statReg">0</div>
-          <div class="stat-sub" id="statRegRate">1/-</div>
+          <div class="stat-label">累計RB</div>
+          <div class="stat-val" id="statCumReg">0</div>
+          <div class="stat-sub" id="statCumRegRate">総G 1/-</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">合成確率</div>
-          <div class="stat-val" id="statComb">1/-</div>
-          <div class="stat-sub" id="statBestSet">自G最尤 1</div>
+          <div class="stat-label">自G最尤</div>
+          <div class="stat-val" id="statBestSet">設1</div>
+          <div class="stat-sub" id="statSelfComb">自合 1/-</div>
         </div>
       </div>
 
@@ -929,11 +929,11 @@
           <input type="number" id="in-currG" placeholder="0" inputmode="numeric">
         </div>
         <div class="field-box" id="fbox-big">
-          <label>BIG回数</label>
+          <label>BIG回数（累計BBへ反映）</label>
           <input type="number" id="in-big" placeholder="0" inputmode="numeric">
         </div>
         <div class="field-box" id="fbox-reg">
-          <label>REG回数</label>
+          <label>REG回数（累計RBへ反映）</label>
           <input type="number" id="in-reg" placeholder="0" inputmode="numeric">
         </div>
       </div>
@@ -958,7 +958,7 @@
       <div id="judgeResult" class="judge-box hidden">
         <div class="judge-verdict" id="verdictText">-</div>
         <div id="verdictDetail" style="font-size:12px; line-height:1.5; color:#cbd5e1;"></div>
-        <button type="button" class="primary-btn" id="handoffBtn" style="margin-top:10px;">🎰 この台に座る（カウンターへ引き継ぎ）</button>
+        <button type="button" class="primary-btn" id="handoffBtn" style="margin-top:10px;">🎰 この台に座る（累計G・BB・RBへ引き継ぎ）</button>
       </div>
     </div>
   </section>
@@ -1063,7 +1063,7 @@ const PHASES = {
   flat:     { label: "フラット",    weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6], isXPre: false }
 };
 
-const STORAGE_KEY = "juggler_pro_state_v1";
+const STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
 
 const defaultState = () => ({
@@ -1074,6 +1074,8 @@ const defaultState = () => ({
   hapticOn: true,
   games: 0,
   selfGames: 0,
+  cumBig: 0,
+  cumReg: 0,
   currG: 0,
   grape: 0,
   soloBig: 0,
@@ -1157,6 +1159,7 @@ function pushHistory(entry) {
   if (state.history.length > 30) state.history.shift();
 }
 
+// Counter buttons update self-counts & selfGames, and also keep total games/cumBig/cumReg in sync
 function applyCounter(key, isBonus = false) {
   const delta = state.minusMode ? -1 : 1;
   const nextVal = Math.max(0, (state[key] || 0) + delta);
@@ -1164,12 +1167,35 @@ function applyCounter(key, isBonus = false) {
   if (actualDelta === 0) return;
 
   const gDelta = actualDelta > 0 ? 1 : 0;
-  pushHistory({ type: "counter", key, delta: actualDelta, gameStep: gDelta, selfStep: gDelta });
+  let cumBigDelta = 0;
+  let cumRegDelta = 0;
+  if (key === "soloBig" || key === "dupBig") {
+    cumBigDelta = actualDelta;
+  } else if (key === "soloReg" || key === "dupReg") {
+    cumRegDelta = actualDelta;
+  }
+
+  pushHistory({
+    type: "counter",
+    key,
+    delta: actualDelta,
+    gameStep: gDelta,
+    selfStep: gDelta,
+    cumBigDelta,
+    cumRegDelta
+  });
+
   state[key] = nextVal;
   if (gDelta > 0) {
     state.games += gDelta;
     state.selfGames = (state.selfGames || 0) + gDelta;
     state.currG += gDelta;
+  }
+  if (cumBigDelta !== 0) {
+    state.cumBig = Math.max(0, (state.cumBig || 0) + cumBigDelta);
+  }
+  if (cumRegDelta !== 0) {
+    state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
   }
 
   beep(actualDelta < 0 ? "minus" : isBonus ? "bonus" : "tap");
@@ -1229,6 +1255,12 @@ function doUndo() {
     }
     if (last.selfStep) {
       state.selfGames = Math.max(0, (state.selfGames || 0) - last.selfStep);
+    }
+    if (last.cumBigDelta) {
+      state.cumBig = Math.max(0, (state.cumBig || 0) - last.cumBigDelta);
+    }
+    if (last.cumRegDelta) {
+      state.cumReg = Math.max(0, (state.cumReg || 0) - last.cumRegDelta);
     }
   } else if (last.type === "selfGames") {
     state.selfGames = Math.max(0, (state.selfGames || 0) - last.selfDiff);
@@ -1367,9 +1399,9 @@ function renderAiSettingEstimate() {
   }).join("");
 }
 
-function fmtSelfRate(count, selfGames) {
-  if (!count || !selfGames || selfGames <= 0) return "1/-";
-  return "1/" + (selfGames / count).toFixed(1);
+function fmtRate(count, games) {
+  if (!count || !games || games <= 0) return "1/-";
+  return "1/" + (games / count).toFixed(1);
 }
 
 function buildConsultText() {
@@ -1379,13 +1411,15 @@ function buildConsultText() {
   const selfG = state.selfGames || 0;
   const yen = state.investUnits * 1000;
   const medals = state.investUnits * 50;
-  const bb = state.soloBig + state.dupBig;
-  const rb = state.soloReg + state.dupReg;
+  const cumBb = state.cumBig || 0;
+  const cumRb = state.cumReg || 0;
+  const selfBb = state.soloBig + state.dupBig;
+  const selfRb = state.soloReg + state.dupReg;
   const grape = state.grape;
 
-  const bbRate = fmtSelfRate(bb, selfG);
-  const rbRate = fmtSelfRate(rb, selfG);
-  const grapeRate = fmtSelfRate(grape, selfG);
+  const cumBbRate = fmtRate(cumBb, totalG);
+  const cumRbRate = fmtRate(cumRb, totalG);
+  const grapeRate = fmtRate(grape, selfG);
   const { bestSetting, probs, hasSelfG } = computeBayes();
   const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
   const bayesLabel = hasSelfG ? `自Gベイズ最尤: 設定${bestSetting}（${topPct}%）` : "自Gベイズ: 自G未入力";
@@ -1393,8 +1427,8 @@ function buildConsultText() {
   return [
     `【${m.name}｜${ph.label}】`,
     `総ゲーム数: ${totalG}G / 自ゲーム数: ${selfG}G / 投資: ¥${yen.toLocaleString()}（${medals}枚）`,
-    `BB: ${bb}回（自G ${bbRate}）/ RB: ${rb}回（自G ${rbRate}）/ ぶどう: ${grape}回（自G ${grapeRate}）`,
-    bayesLabel,
+    `累計BB: ${cumBb}回（${cumBbRate}）/ 累計RB: ${cumRb}回（${cumRbRate}）/ 自ぶどう: ${grape}回（自G ${grapeRate}）`,
+    `自カウント: BB ${selfBb}回 / RB ${selfRb}回 ｜ ${bayesLabel}`,
     `この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`
   ].join("\n");
 }
@@ -1468,40 +1502,42 @@ function renderAll() {
   document.getElementById("undoBtn").textContent = `↩ 戻す (${state.history.length})`;
 
   const selfG = state.selfGames || 0;
-  const bigTotal = state.soloBig + state.dupBig;
-  const regTotal = state.soloReg + state.dupReg;
-  const bonusTotal = bigTotal + regTotal;
+  const cumBig = state.cumBig || 0;
+  const cumReg = state.cumReg || 0;
+  const selfBonusTotal = state.soloBig + state.dupBig + state.soloReg + state.dupReg;
 
-  document.getElementById("statSelfGames").textContent = selfG;
-  document.getElementById("statTotalGamesSub").textContent = `総G ${state.games}`;
+  document.getElementById("statTotalGames").textContent = state.games;
+  document.getElementById("statSelfGSub").textContent = `自G ${selfG}`;
   document.getElementById("selfGamesDisplay").textContent = `${selfG} G`;
   document.getElementById("totalGamesDisplay").textContent = `${state.games} G`;
-  document.getElementById("statBig").textContent = bigTotal;
-  document.getElementById("statBigRate").textContent = `自G ${fmtSelfRate(bigTotal, selfG)}`;
-  document.getElementById("statReg").textContent = regTotal;
-  document.getElementById("statRegRate").textContent = `自G ${fmtSelfRate(regTotal, selfG)}`;
-  document.getElementById("statComb").textContent = fmtSelfRate(bonusTotal, selfG);
+
+  document.getElementById("statCumBig").textContent = cumBig;
+  document.getElementById("statCumBigRate").textContent = `総G ${fmtRate(cumBig, state.games)}`;
+  document.getElementById("statCumReg").textContent = cumReg;
+  document.getElementById("statCumRegRate").textContent = `総G ${fmtRate(cumReg, state.games)}`;
 
   const { probs, bestSetting, hasSelfG } = computeBayes();
-  document.getElementById("statBestSet").textContent = hasSelfG ? `自G最尤 ${bestSetting}` : "自G未入力";
+  document.getElementById("statBestSet").textContent = hasSelfG ? `設${bestSetting}` : "設1";
+  document.getElementById("statSelfComb").textContent = `自合 ${fmtRate(selfBonusTotal, selfG)}`;
 
+  // Counter buttons display self-game rates & self-counts only
   document.getElementById("cnt-grape").textContent = state.grape;
-  document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtSelfRate(state.grape, selfG)}`;
+  document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtRate(state.grape, selfG)}`;
 
   document.getElementById("cnt-soloBig").textContent = state.soloBig;
-  document.getElementById("rate-soloBig").textContent = `自G ${fmtSelfRate(state.soloBig, selfG)}`;
+  document.getElementById("rate-soloBig").textContent = `自G ${fmtRate(state.soloBig, selfG)}`;
 
   document.getElementById("cnt-dupBig").textContent = state.dupBig;
-  document.getElementById("rate-dupBig").textContent = `自G ${fmtSelfRate(state.dupBig, selfG)}`;
+  document.getElementById("rate-dupBig").textContent = `自G ${fmtRate(state.dupBig, selfG)}`;
 
   document.getElementById("cnt-soloReg").textContent = state.soloReg;
-  document.getElementById("rate-soloReg").textContent = `自G ${fmtSelfRate(state.soloReg, selfG)}`;
+  document.getElementById("rate-soloReg").textContent = `自G ${fmtRate(state.soloReg, selfG)}`;
 
   document.getElementById("cnt-dupReg").textContent = state.dupReg;
-  document.getElementById("rate-dupReg").textContent = `自G ${fmtSelfRate(state.dupReg, selfG)}`;
+  document.getElementById("rate-dupReg").textContent = `自G ${fmtRate(state.dupReg, selfG)}`;
 
   document.getElementById("cnt-cherry").textContent = state.cherry;
-  document.getElementById("rate-cherry").textContent = `自G ${fmtSelfRate(state.cherry, selfG)}`;
+  document.getElementById("rate-cherry").textContent = `自G ${fmtRate(state.cherry, selfG)}`;
 
   ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"].forEach(k => {
     const dot = document.getElementById("dot-" + k);
@@ -1550,7 +1586,7 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
   ];
 
   document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([label, cnt, arr]) => {
-    const actual = fmtSelfRate(cnt, selfG);
+    const actual = fmtRate(cnt, selfG);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
     return `<tr><td><b>${label}</b></td><td>${actual}</td>${tds}</tr>`;
   }).join("");
@@ -1577,7 +1613,7 @@ wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
 wireSwitch("sw-cherry", () => applyCounter("cherry", false));
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  if (!confirm("カウント・自G・投資額・履歴をリセットするぞ。いいか？")) return;
+  if (!confirm("カウント・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
   saveState();
@@ -1932,7 +1968,7 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   const lines = [
     `・機種／状況: ${m.name} ／ ${ph.label}`,
     `・推定設定: <b>${est.label}</b>（${pctList}）`,
-    `・累計: ${totalG}G（現在 ${currG}G）／ BIG ${big}・REG ${reg}`,
+    `・累計: ${totalG}G（現在 ${currG}G）／ 累計BB ${big}・累計RB ${reg}`,
     `・合算: 1/${comb} ／ REG確率: 1/${regRate}`,
     hasDiff ? `・差枚: ${diff >= 0 ? "+" : ""}${diff}枚 ／ 逆算ぶどう目安: 約${estGrape}回（${estGrapeRate}）` : "・差枚未入力のためぶどう逆算スキップ",
     ph.isXPre ? "⚠️ 翌強前日フェーズのため回収・抑えめに警戒しろ" : (totalG < 3000 ? "⚠️ 試行G浅めのためサンプル不足に注意" : "・サンプル十分")
@@ -1941,6 +1977,7 @@ document.getElementById("judgeBtn").addEventListener("click", () => {
   beep("tap");
 });
 
+// Handoff reflects ONLY into totalG / cumBig / cumReg (NOT counter buttons)
 document.getElementById("handoffBtn").addEventListener("click", () => {
   const totalG = Math.max(0, Number(document.getElementById("in-totalG").value) || 0);
   const currG = Math.max(0, Number(document.getElementById("in-currG").value) || 0);
@@ -1948,11 +1985,13 @@ document.getElementById("handoffBtn").addEventListener("click", () => {
   const reg = Math.max(0, Number(document.getElementById("in-reg").value) || 0);
 
   state.games = totalG;
+  state.cumBig = big;
+  state.cumReg = reg;
   state.selfGames = 0;
   state.currG = currG;
-  state.soloBig = big;
+  state.soloBig = 0;
   state.dupBig = 0;
-  state.soloReg = reg;
+  state.soloReg = 0;
   state.dupReg = 0;
   state.grape = 0;
   state.cherry = 0;
