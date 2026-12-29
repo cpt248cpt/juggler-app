@@ -501,6 +501,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transition: opacity 0.2s ease, border-style 0.2s ease, filter 0.2s ease;
+  }
+
+  .grape-btn.untracked {
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.45);
+    background: rgba(18, 16, 30, 0.78);
+    box-shadow: none;
+    opacity: 0.72;
+  }
+
+  .grape-btn.untracked .grape-prob,
+  .grape-btn.untracked .grape-count {
+    color: var(--muted);
   }
 
   .grape-left { display: flex; align-items: center; gap: 12px; text-align: left; }
@@ -528,6 +542,18 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: opacity 0.2s ease, border-style 0.2s ease;
+  }
+
+  .cnt-btn.untracked {
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.32);
+    background: rgba(16, 13, 28, 0.62);
+    opacity: 0.66;
+  }
+
+  .cnt-btn.untracked .cnt-num {
+    color: var(--muted);
   }
 
   .cnt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-right: 18px; }
@@ -591,13 +617,14 @@
     position: absolute;
     right: 16px;
     bottom: 8px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     pointer-events: none;
     animation: floatUp 0.65s ease forwards;
   }
   .float-delta.plus { color: #86efac; }
   .float-delta.minus { color: #fda4af; }
+  .float-delta.init { color: #38bdf8; }
   @keyframes floatUp {
     0% { opacity: 1; transform: translateY(0) scale(0.95); }
     100% { opacity: 0; transform: translateY(-24px) scale(1.1); }
@@ -686,6 +713,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
   th, td { padding: 6px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: center; white-space: nowrap; }
   th { color: var(--muted); font-weight: 800; }
+  tr.row-untracked { opacity: 0.45; }
 
   .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .field-box {
@@ -907,9 +935,9 @@
         <div class="self-hero-right">
           <div class="best-set-pill">
             <span class="best-set-dot dot-0" id="heroBestDot"></span>
-            <span id="statBestSet">自G未入力</span>
+            <span id="statBestSet">未計測</span>
           </div>
-          <div class="self-comb-sub" id="statSelfComb">自合算 1/-</div>
+          <div class="self-comb-sub" id="statSelfComb">自合算 未計測</div>
         </div>
       </div>
 
@@ -998,7 +1026,7 @@
     <div class="grape-card" id="card-grape">
       <label class="haptic-wrap haptic-live" id="wrap-grape">
         <input type="checkbox" switch id="sw-grape">
-        <div class="grape-btn" id="btn-grape">
+        <div class="grape-btn untracked" id="btn-grape">
           <div class="grape-left">
             <svg width="34" height="34" viewBox="0 0 36 36">
               <path d="M18 3 C18 7 15 9 12 9" stroke="#a3e635" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -1011,10 +1039,10 @@
             </svg>
             <div>
               <div class="grape-name">ぶどう</div>
-              <div class="grape-prob" id="grapeRate">自G 1/-</div>
+              <div class="grape-prob" id="grapeRate">未計測（タップで0）</div>
             </div>
           </div>
-          <div class="grape-count" id="cnt-grape">0</div>
+          <div class="grape-count" id="cnt-grape">-</div>
         </div>
       </label>
       <span class="setting-dot dot-0" id="dot-grape"></span>
@@ -1024,12 +1052,12 @@
       <div id="card-soloBig" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-soloBig">
           <input type="checkbox" switch id="sw-soloBig">
-          <div class="cnt-btn" id="btn-soloBig">
+          <div class="cnt-btn untracked" id="btn-soloBig">
             <div class="cnt-top">
               <span class="cnt-label">🔴 単独BIG</span>
-              <span class="cnt-num" id="cnt-soloBig">0</span>
+              <span class="cnt-num" id="cnt-soloBig">-</span>
             </div>
-            <div class="cnt-sub" id="rate-soloBig">自G 1/-</div>
+            <div class="cnt-sub" id="rate-soloBig">未計測（タップで0）</div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-soloBig"></span>
@@ -1038,12 +1066,12 @@
       <div id="card-dupBig" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-dupBig">
           <input type="checkbox" switch id="sw-dupBig">
-          <div class="cnt-btn" id="btn-dupBig">
+          <div class="cnt-btn untracked" id="btn-dupBig">
             <div class="cnt-top">
               <span class="cnt-label">🟣 重複BIG</span>
-              <span class="cnt-num" id="cnt-dupBig">0</span>
+              <span class="cnt-num" id="cnt-dupBig">-</span>
             </div>
-            <div class="cnt-sub" id="rate-dupBig">自G 1/-</div>
+            <div class="cnt-sub" id="rate-dupBig">未計測（タップで0）</div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-dupBig"></span>
@@ -1052,12 +1080,12 @@
       <div id="card-soloReg" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-soloReg">
           <input type="checkbox" switch id="sw-soloReg">
-          <div class="cnt-btn" id="btn-soloReg">
+          <div class="cnt-btn untracked" id="btn-soloReg">
             <div class="cnt-top">
               <span class="cnt-label">🔵 単独REG</span>
-              <span class="cnt-num" id="cnt-soloReg">0</span>
+              <span class="cnt-num" id="cnt-soloReg">-</span>
             </div>
-            <div class="cnt-sub" id="rate-soloReg">自G 1/-</div>
+            <div class="cnt-sub" id="rate-soloReg">未計測（タップで0）</div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-soloReg"></span>
@@ -1066,12 +1094,12 @@
       <div id="card-dupReg" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-dupReg">
           <input type="checkbox" switch id="sw-dupReg">
-          <div class="cnt-btn" id="btn-dupReg">
+          <div class="cnt-btn untracked" id="btn-dupReg">
             <div class="cnt-top">
               <span class="cnt-label">🟡 重複REG</span>
-              <span class="cnt-num" id="cnt-dupReg">0</span>
+              <span class="cnt-num" id="cnt-dupReg">-</span>
             </div>
-            <div class="cnt-sub" id="rate-dupReg">自G 1/-</div>
+            <div class="cnt-sub" id="rate-dupReg">未計測（タップで0）</div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-dupReg"></span>
@@ -1082,12 +1110,12 @@
       <div id="card-cherry" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-cherry">
           <input type="checkbox" switch id="sw-cherry">
-          <div class="cnt-btn" style="min-height:58px; flex-direction:row; align-items:center;" id="btn-cherry">
+          <div class="cnt-btn untracked" style="min-height:58px; flex-direction:row; align-items:center;" id="btn-cherry">
             <div>
               <div class="cnt-label">🍒 チェリー</div>
-              <div class="cnt-sub" id="rate-cherry">自G 1/-</div>
+              <div class="cnt-sub" id="rate-cherry">未計測（タップで0）</div>
             </div>
-            <div class="cnt-num" id="cnt-cherry">0</div>
+            <div class="cnt-num" id="cnt-cherry">-</div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-cherry"></span>
@@ -1143,7 +1171,7 @@
   <section id="tab-bayes" class="hidden">
     <div class="card">
       <div class="card-title">
-        <span>📊 ベイズ設定期待度（自G基準）</span>
+        <span>📊 ベイズ設定期待度（計測項目のみ・自G基準）</span>
         <span id="bayesSummary">-</span>
       </div>
       <div class="prob-bars" id="probBars"></div>
@@ -1361,10 +1389,13 @@ const PHASES = {
   flat:     { label: "フラット",    weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6], isXPre: false }
 };
 
-const STORAGE_KEY = "juggler_pro_state_v2";
+const COUNTER_KEYS = ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"];
+const STORAGE_KEY = "juggler_pro_state_v3";
+const PREV_STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
 const SCROLL_MOVE_THRESHOLD = 9;
 
+// 小役・ボーナス6項目は初期値 null（未計測＝「-」）
 const defaultState = () => ({
   machine: "my6",
   phase: "s_strong",
@@ -1376,12 +1407,12 @@ const defaultState = () => ({
   cumBig: 0,
   cumReg: 0,
   currG: 0,
-  grape: 0,
-  soloBig: 0,
-  dupBig: 0,
-  soloReg: 0,
-  dupReg: 0,
-  cherry: 0,
+  grape: null,
+  soloBig: null,
+  dupBig: null,
+  soloReg: null,
+  dupReg: null,
+  cherry: null,
   investUnits: 0,
   history: []
 });
@@ -1436,11 +1467,29 @@ function shouldBlockAsScroll() {
   return touchMovedTooMuch || suppressNextInputEvent;
 }
 
+function isTracked(val) {
+  return val !== null && val !== undefined && !Number.isNaN(Number(val));
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
+    if (raw) {
+      return { ...defaultState(), ...JSON.parse(raw) };
+    }
+    // 旧バージョン(v2)から環境設定だけ引き継ぎ、小役・ボーナスは未計測(-)スタート
+    const prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
+    if (prevRaw) {
+      const prev = JSON.parse(prevRaw);
+      return {
+        ...defaultState(),
+        machine: prev.machine || "my6",
+        phase: prev.phase || "s_strong",
+        soundOn: prev.soundOn !== undefined ? prev.soundOn : true,
+        hapticOn: prev.hapticOn !== undefined ? prev.hapticOn : true
+      };
+    }
+    return defaultState();
   } catch {
     return defaultState();
   }
@@ -1458,7 +1507,7 @@ function beep(kind = "tap") {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = kind === "bonus" ? "triangle" : "sine";
-    const freq = kind === "bonus" ? 880 : kind === "minus" ? 310 : 540;
+    const freq = kind === "bonus" ? 880 : kind === "minus" ? 310 : kind === "init" ? 660 : 540;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (kind === "bonus" ? 0.16 : 0.055));
@@ -1483,7 +1532,7 @@ function syncHapticInputs() {
   });
 }
 
-function showHitFeedback(btnId, cardId, deltaText, isPlus) {
+function showHitFeedback(btnId, cardId, deltaText, mode = "plus") {
   const btn = document.getElementById(btnId);
   if (btn) {
     btn.classList.remove("flash-hit");
@@ -1493,7 +1542,7 @@ function showHitFeedback(btnId, cardId, deltaText, isPlus) {
   const card = document.getElementById(cardId);
   if (card && deltaText) {
     const fl = document.createElement("span");
-    fl.className = "float-delta " + (isPlus ? "plus" : "minus");
+    fl.className = "float-delta " + mode;
     fl.textContent = deltaText;
     card.appendChild(fl);
     setTimeout(() => fl.remove(), 660);
@@ -1560,45 +1609,102 @@ function applyDirectInput() {
 }
 
 function applyCounter(key, isBonus = false) {
-  const delta = state.minusMode ? -1 : 1;
-  const nextVal = Math.max(0, (state[key] || 0) + delta);
-  const actualDelta = nextVal - state[key];
-  if (actualDelta === 0) return;
+  const prevVal = isTracked(state[key]) ? Number(state[key]) : null;
 
-  const gDelta = actualDelta > 0 ? 1 : 0;
-  let cumBigDelta = 0;
-  let cumRegDelta = 0;
-  if (key === "soloBig" || key === "dupBig") {
-    cumBigDelta = actualDelta;
-  } else if (key === "soloReg" || key === "dupReg") {
-    cumRegDelta = actualDelta;
+  if (!state.minusMode) {
+    // 加算モード：未計測(-)なら初回タップで 0（計測開始・G数加算なし）
+    if (prevVal === null) {
+      pushHistory({
+        type: "counter",
+        key,
+        prevVal: null,
+        nextVal: 0,
+        gameStep: 0,
+        selfStep: 0,
+        cumBigDelta: 0,
+        cumRegDelta: 0
+      });
+      state[key] = 0;
+      beep("init");
+      showHitFeedback("btn-" + key, "card-" + key, "計測ON (0)", "init");
+      saveState();
+      renderAll();
+      return;
+    }
+
+    const nextVal = prevVal + 1;
+    const cumBigDelta = (key === "soloBig" || key === "dupBig") ? 1 : 0;
+    const cumRegDelta = (key === "soloReg" || key === "dupReg") ? 1 : 0;
+
+    pushHistory({
+      type: "counter",
+      key,
+      prevVal,
+      nextVal,
+      gameStep: 1,
+      selfStep: 1,
+      cumBigDelta,
+      cumRegDelta
+    });
+
+    state[key] = nextVal;
+    state.games += 1;
+    state.selfGames = (state.selfGames || 0) + 1;
+    state.currG += 1;
+    if (cumBigDelta) state.cumBig = Math.max(0, (state.cumBig || 0) + cumBigDelta);
+    if (cumRegDelta) state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
+
+    beep(isBonus ? "bonus" : "tap");
+    showHitFeedback("btn-" + key, "card-" + key, "+1", "plus");
+    saveState();
+    renderAll();
+    return;
   }
+
+  // 減算モード
+  if (prevVal === null) return;
+
+  if (prevVal === 0) {
+    // 0の状態で減算タップ → 未計測(-)へ戻す
+    pushHistory({
+      type: "counter",
+      key,
+      prevVal: 0,
+      nextVal: null,
+      gameStep: 0,
+      selfStep: 0,
+      cumBigDelta: 0,
+      cumRegDelta: 0
+    });
+    state[key] = null;
+    beep("minus");
+    showHitFeedback("btn-" + key, "card-" + key, "未計測へ(-)", "minus");
+    saveState();
+    renderAll();
+    return;
+  }
+
+  const nextVal = prevVal - 1;
+  const cumBigDelta = (key === "soloBig" || key === "dupBig") ? -1 : 0;
+  const cumRegDelta = (key === "soloReg" || key === "dupReg") ? -1 : 0;
 
   pushHistory({
     type: "counter",
     key,
-    delta: actualDelta,
-    gameStep: gDelta,
-    selfStep: gDelta,
+    prevVal,
+    nextVal,
+    gameStep: 0,
+    selfStep: 0,
     cumBigDelta,
     cumRegDelta
   });
 
   state[key] = nextVal;
-  if (gDelta > 0) {
-    state.games += gDelta;
-    state.selfGames = (state.selfGames || 0) + gDelta;
-    state.currG += gDelta;
-  }
-  if (cumBigDelta !== 0) {
-    state.cumBig = Math.max(0, (state.cumBig || 0) + cumBigDelta);
-  }
-  if (cumRegDelta !== 0) {
-    state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
-  }
+  if (cumBigDelta) state.cumBig = Math.max(0, (state.cumBig || 0) + cumBigDelta);
+  if (cumRegDelta) state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
 
-  beep(actualDelta < 0 ? "minus" : isBonus ? "bonus" : "tap");
-  showHitFeedback("btn-" + key, "card-" + key, (actualDelta > 0 ? "+" : "") + actualDelta, actualDelta > 0);
+  beep("minus");
+  showHitFeedback("btn-" + key, "card-" + key, "-1", "minus");
   saveState();
   renderAll();
 }
@@ -1635,7 +1741,7 @@ function doUndo() {
   const last = state.history.pop();
   if (!last) return;
   if (last.type === "counter") {
-    state[last.key] = Math.max(0, state[last.key] - last.delta);
+    state[last.key] = last.prevVal;
     if (last.gameStep) {
       state.games = Math.max(0, state.games - last.gameStep);
       state.currG = Math.max(0, state.currG - last.gameStep);
@@ -1671,12 +1777,13 @@ function doUndo() {
   renderAll();
 }
 
-// 各小役・ボーナス単体の設定水準（0=未判定, 1〜6=単体設定水準）
-function getItemSettingLevel(key, count, selfG, m) {
-  if (!selfG || selfG <= 0) return 0;
+// 各小役・ボーナス単体の設定水準（0=未計測または未判定, 1〜6=単体設定水準）
+function getItemSettingLevel(key, val, selfG, m) {
+  if (!isTracked(val) || !selfG || selfG <= 0) return 0;
+  const count = Number(val);
   const rates = m[key];
   if (!rates || rates.length !== 6) return 0;
-  if (!count || count <= 0) {
+  if (count <= 0) {
     const set6Denom = 1 / rates[5];
     return selfG >= set6Denom ? 1 : 0;
   }
@@ -1687,28 +1794,23 @@ function getItemSettingLevel(key, count, selfG, m) {
   return 1;
 }
 
+// ベイズ設定期待度：計測中（nullでない）項目のみを集計対象にする
 function computeBayes() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
   const selfG = Math.max(0, state.selfGames || 0);
-  if (selfG <= 0) {
-    return { probs: [...ph.weights], bestSetting: 1, hasSelfG: false };
+  const trackedKeys = COUNTER_KEYS.filter(k => isTracked(state[k]));
+
+  if (selfG <= 0 || trackedKeys.length === 0) {
+    return { probs: [...ph.weights], bestSetting: 1, hasData: false, trackedCount: trackedKeys.length };
   }
 
   const logScores = [];
   for (let s = 0; s < 6; s++) {
     let lp = Math.log(Math.max(1e-6, ph.weights[s]));
-    const items = [
-      ["grape", m.grape[s]],
-      ["soloBig", m.soloBig[s]],
-      ["dupBig", m.dupBig[s]],
-      ["soloReg", m.soloReg[s]],
-      ["dupReg", m.dupReg[s]],
-      ["cherry", m.cherry[s]]
-    ];
-    for (const [k, p] of items) {
-      const c = state[k] || 0;
-      const rate = Math.min(0.45, Math.max(1e-5, p));
+    for (const k of trackedKeys) {
+      const c = Number(state[k]);
+      const rate = Math.min(0.45, Math.max(1e-5, m[k][s]));
       lp += c * Math.log(rate) + Math.max(0, selfG - c) * Math.log(1 - rate);
     }
     logScores.push(lp);
@@ -1722,7 +1824,7 @@ function computeBayes() {
   for (let i = 1; i < 6; i++) {
     if (probs[i] > probs[bestIdx]) bestIdx = i;
   }
-  return { probs, bestSetting: bestIdx + 1, hasSelfG: true };
+  return { probs, bestSetting: bestIdx + 1, hasData: true, trackedCount: trackedKeys.length };
 }
 
 function computeVacantSettingEstimate(totalG, big, reg, hasDiff, diff) {
@@ -1817,33 +1919,88 @@ function formatNowTimestamp() {
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// 計測中の自Gボーナス行・小役行を動的に組み立てる（未計測は完全除外）
+function buildTrackedBonusParts(selfG) {
+  const hasSB = isTracked(state.soloBig);
+  const hasDB = isTracked(state.dupBig);
+  const hasSR = isTracked(state.soloReg);
+  const hasDR = isTracked(state.dupReg);
+  const parts = [];
+  let sumAll = 0;
+
+  if (hasSB && hasDB) {
+    const bb = Number(state.soloBig) + Number(state.dupBig);
+    sumAll += bb;
+    parts.push(`BB ${bb}回(単${state.soloBig}・重${state.dupBig} / ${fmtRate(bb, selfG)})`);
+  } else if (hasSB) {
+    sumAll += Number(state.soloBig);
+    parts.push(`単独BIG ${state.soloBig}回(${fmtRate(state.soloBig, selfG)})`);
+  } else if (hasDB) {
+    sumAll += Number(state.dupBig);
+    parts.push(`重複BIG ${state.dupBig}回(${fmtRate(state.dupBig, selfG)})`);
+  }
+
+  if (hasSR && hasDR) {
+    const rb = Number(state.soloReg) + Number(state.dupReg);
+    sumAll += rb;
+    parts.push(`RB ${rb}回(単${state.soloReg}・重${state.dupReg} / ${fmtRate(rb, selfG)})`);
+  } else if (hasSR) {
+    sumAll += Number(state.soloReg);
+    parts.push(`単独REG ${state.soloReg}回(${fmtRate(state.soloReg, selfG)})`);
+  } else if (hasDR) {
+    sumAll += Number(state.dupReg);
+    parts.push(`重複REG ${state.dupReg}回(${fmtRate(state.dupReg, selfG)})`);
+  }
+
+  if ((hasSB || hasDB) && (hasSR || hasDR)) {
+    parts.push(`合算 ${fmtRate(sumAll, selfG)}`);
+  }
+  return parts;
+}
+
+function buildTrackedSmallRoleParts(selfG) {
+  const parts = [];
+  if (isTracked(state.grape)) {
+    parts.push(`ぶどう ${state.grape}回(${fmtRate(state.grape, selfG)})`);
+  }
+  if (isTracked(state.cherry)) {
+    parts.push(`チェリー ${state.cherry}回(${fmtRate(state.cherry, selfG)})`);
+  }
+  return parts;
+}
+
 function buildConsultText() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
-  const totalG = state.games;
+  const totalG = state.games || 0;
   const selfG = state.selfGames || 0;
   const yen = state.investUnits * 1000;
   const medals = state.investUnits * 50;
   const cumBb = state.cumBig || 0;
   const cumRb = state.cumReg || 0;
-  const selfBb = state.soloBig + state.dupBig;
-  const selfRb = state.soloReg + state.dupReg;
-  const grape = state.grape;
 
-  const cumBbRate = fmtRate(cumBb, totalG);
-  const cumRbRate = fmtRate(cumRb, totalG);
-  const grapeRate = fmtRate(grape, selfG);
-  const { bestSetting, probs, hasSelfG } = computeBayes();
-  const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
-  const bayesLabel = hasSelfG ? `自Gベイズ最尤: 設定${bestSetting}（${topPct}%）` : "自Gベイズ: 自G未入力";
-
-  return [
+  const lines = [
     `【${m.name}｜${ph.label}】`,
-    `総ゲーム数: ${totalG}G / 自ゲーム数: ${selfG}G / 投資: ¥${yen.toLocaleString()}（${medals}枚）`,
-    `累計BB: ${cumBb}回（${cumBbRate}）/ 累計RB: ${cumRb}回（${cumRbRate}）/ 自ぶどう: ${grape}回（自G ${grapeRate}）`,
-    `自カウント: BB ${selfBb}回 / RB ${selfRb}回 ｜ ${bayesLabel}`,
-    `この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`
-  ].join("\n");
+    `総ゲーム数: ${totalG.toLocaleString()}G / 自ゲーム数: ${selfG.toLocaleString()}G / 投資: ¥${yen.toLocaleString()}（${medals}枚）`,
+    `累計: BB ${cumBb}回（${fmtRate(cumBb, totalG)}）/ RB ${cumRb}回（${fmtRate(cumRb, totalG)}）/ 合算 ${fmtRate(cumBb + cumRb, totalG)}`
+  ];
+
+  const bonusParts = buildTrackedBonusParts(selfG);
+  if (bonusParts.length > 0) {
+    lines.push(`自Gボーナス: ${bonusParts.join(" / ")}`);
+  }
+  const roleParts = buildTrackedSmallRoleParts(selfG);
+  if (roleParts.length > 0) {
+    lines.push(`自G小役: ${roleParts.join(" / ")}`);
+  }
+
+  const { bestSetting, probs, hasData } = computeBayes();
+  if (hasData) {
+    lines.push(`自Gベイズ最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`);
+  }
+
+  lines.push(`この現状データをもとに、続行・ヤメ・立ち回りのアドバイスをくれ。`);
+  return lines.join("\n");
 }
 
 function buildEndReportText() {
@@ -1855,27 +2012,33 @@ function buildEndReportText() {
   const medals = state.investUnits * 50;
   const cumBb = state.cumBig || 0;
   const cumRb = state.cumReg || 0;
-  const selfBb = state.soloBig + state.dupBig;
-  const selfRb = state.soloReg + state.dupReg;
-  const grape = state.grape || 0;
-  const cherry = state.cherry || 0;
 
-  const { bestSetting, probs, hasSelfG } = computeBayes();
-  const topPct = (probs[bestSetting - 1] * 100).toFixed(1);
-  const bayesLabel = hasSelfG ? `設定${bestSetting}（${topPct}%）` : "自G未入力";
-
-  return [
+  const lines = [
     `【実戦終了報告｜${m.name}｜${ph.label}】`,
     `終了時刻: ${formatNowTimestamp()}`,
     `総G: ${totalG.toLocaleString()}G / 自G: ${selfG.toLocaleString()}G`,
-    `累計: BB ${cumBb}回(${fmtRate(cumBb, totalG)}) / RB ${cumRb}回(${fmtRate(cumRb, totalG)}) / 合算 ${fmtRate(cumBb + cumRb, totalG)}`,
-    `自G: BB ${selfBb}回(単${state.soloBig}・重${state.dupBig} / ${fmtRate(selfBb, selfG)}) / RB ${selfRb}回(単${state.soloReg}・重${state.dupReg} / ${fmtRate(selfRb, selfG)}) / 合算 ${fmtRate(selfBb + selfRb, selfG)}`,
-    `小役(自G): ぶどう ${grape}回(${fmtRate(grape, selfG)}) / チェリー ${cherry}回(${fmtRate(cherry, selfG)})`,
-    `自Gベイズ最尤: ${bayesLabel}`,
-    `投資: ¥${yen.toLocaleString()}（${medals}枚）`,
-    `台番: `,
-    `回収枚数: `
-  ].join("\n");
+    `累計: BB ${cumBb}回(${fmtRate(cumBb, totalG)}) / RB ${cumRb}回(${fmtRate(cumRb, totalG)}) / 合算 ${fmtRate(cumBb + cumRb, totalG)}`
+  ];
+
+  const bonusParts = buildTrackedBonusParts(selfG);
+  if (bonusParts.length > 0) {
+    lines.push(`自G: ${bonusParts.join(" / ")}`);
+  }
+
+  const roleParts = buildTrackedSmallRoleParts(selfG);
+  if (roleParts.length > 0) {
+    lines.push(`小役(自G): ${roleParts.join(" / ")}`);
+  }
+
+  const { bestSetting, probs, hasData } = computeBayes();
+  if (hasData) {
+    lines.push(`自Gベイズ最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`);
+  }
+
+  lines.push(`投資: ¥${yen.toLocaleString()}（${medals}枚）`);
+  lines.push(`台番: `);
+  lines.push(`回収枚数: `);
+  return lines.join("\n");
 }
 
 async function copyTextToClipboard(text) {
@@ -1919,7 +2082,7 @@ async function runCopyConsult() {
   const txt = buildConsultText();
   const ok = await copyTextToClipboard(txt);
   if (ok) {
-    showCopyToast("相談用コピー完了！チャットにそのまま貼り付けろ", true);
+    showCopyToast("相談用コピー完了！（計測項目のみ反映）", true);
     beep("bonus");
   } else {
     showCopyToast("コピー失敗。権限かブラウザ設定を確認してくれ", false);
@@ -1966,7 +2129,6 @@ function renderAll() {
   const totalG = state.games || 0;
   const cumBig = state.cumBig || 0;
   const cumReg = state.cumReg || 0;
-  const selfBonusTotal = state.soloBig + state.dupBig + state.soloReg + state.dupReg;
 
   // 自Gヒーロー表示
   document.getElementById("statSelfGamesHero").textContent = selfG.toLocaleString();
@@ -1979,36 +2141,54 @@ function renderAll() {
   document.getElementById("statCumReg").textContent = cumReg;
   document.getElementById("statCumRegRate").textContent = `総G ${fmtRate(cumReg, totalG)}`;
 
-  // 最上段のみ総合ベイズ最尤を表示
-  const { probs, bestSetting, hasSelfG } = computeBayes();
-  document.getElementById("statBestSet").textContent = hasSelfG ? `自G最尤 設${bestSetting}` : "自G未入力";
-  document.getElementById("heroBestDot").className = "best-set-dot dot-" + (hasSelfG ? bestSetting : 0);
-  document.getElementById("statSelfComb").textContent = `自合算 ${fmtRate(selfBonusTotal, selfG)}`;
+  // 最上段のみ総合ベイズ最尤（計測項目あり＆自G>0のときのみ点灯）
+  const { probs, bestSetting, hasData, trackedCount } = computeBayes();
+  document.getElementById("statBestSet").textContent = hasData
+    ? `自G最尤 設${bestSetting}`
+    : (trackedCount === 0 ? "項目未計測" : "自G未入力");
+  document.getElementById("heroBestDot").className = "best-set-dot dot-" + (hasData ? bestSetting : 0);
 
-  document.getElementById("cnt-grape").textContent = state.grape;
-  document.getElementById("grapeRate").textContent = `自G ぶどう ${fmtRate(state.grape, selfG)}`;
+  const bonusKeys = ["soloBig", "dupBig", "soloReg", "dupReg"];
+  const trackedBonusKeys = bonusKeys.filter(k => isTracked(state[k]));
+  if (trackedBonusKeys.length === 0) {
+    document.getElementById("statSelfComb").textContent = "自合算 未計測";
+  } else {
+    const selfBonusTotal = trackedBonusKeys.reduce((acc, k) => acc + Number(state[k]), 0);
+    document.getElementById("statSelfComb").textContent = `自合算 ${fmtRate(selfBonusTotal, selfG)}`;
+  }
 
-  document.getElementById("cnt-soloBig").textContent = state.soloBig;
-  document.getElementById("rate-soloBig").textContent = `自G ${fmtRate(state.soloBig, selfG)}`;
+  // 各小役・ボーナスボタン表示＆単体ドット色付け
+  const rateIds = {
+    grape: "grapeRate",
+    soloBig: "rate-soloBig",
+    dupBig: "rate-dupBig",
+    soloReg: "rate-soloReg",
+    dupReg: "rate-dupReg",
+    cherry: "rate-cherry"
+  };
 
-  document.getElementById("cnt-dupBig").textContent = state.dupBig;
-  document.getElementById("rate-dupBig").textContent = `自G ${fmtRate(state.dupBig, selfG)}`;
+  COUNTER_KEYS.forEach(k => {
+    const val = state[k];
+    const tracked = isTracked(val);
+    const btnEl = document.getElementById("btn-" + k);
+    const cntEl = document.getElementById("cnt-" + k);
+    const rateEl = document.getElementById(rateIds[k]);
+    const dotEl = document.getElementById("dot-" + k);
 
-  document.getElementById("cnt-soloReg").textContent = state.soloReg;
-  document.getElementById("rate-soloReg").textContent = `自G ${fmtRate(state.soloReg, selfG)}`;
-
-  document.getElementById("cnt-dupReg").textContent = state.dupReg;
-  document.getElementById("rate-dupReg").textContent = `自G ${fmtRate(state.dupReg, selfG)}`;
-
-  document.getElementById("cnt-cherry").textContent = state.cherry;
-  document.getElementById("rate-cherry").textContent = `自G ${fmtRate(state.cherry, selfG)}`;
-
-  // 各小役・ボーナス単体の数値でドット色付け
-  ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"].forEach(k => {
-    const dot = document.getElementById("dot-" + k);
-    if (!dot) return;
-    const lv = getItemSettingLevel(k, state[k] || 0, selfG, m);
-    dot.className = "setting-dot dot-" + lv;
+    if (btnEl) btnEl.classList.toggle("untracked", !tracked);
+    if (cntEl) cntEl.textContent = tracked ? String(val) : "-";
+    if (rateEl) {
+      if (!tracked) {
+        rateEl.textContent = "未計測（タップで0）";
+      } else {
+        const prefix = k === "grape" ? "自G ぶどう " : "自G ";
+        rateEl.textContent = prefix + fmtRate(Number(val), selfG);
+      }
+    }
+    if (dotEl) {
+      const lv = getItemSettingLevel(k, val, selfG, m);
+      dotEl.className = "setting-dot dot-" + lv;
+    }
   });
 
   const yen = state.investUnits * 1000;
@@ -2020,12 +2200,12 @@ function renderAll() {
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
   renderDirectPanel();
-  renderBayesTab(probs, bestSetting, hasSelfG, selfG, m);
+  renderBayesTab(probs, bestSetting, hasData, trackedCount, selfG, m);
   renderAiSettingEstimate();
   syncHapticInputs();
 }
 
-function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
+function renderBayesTab(probs, bestSetting, hasData, trackedCount, selfG, m) {
   const bars = document.getElementById("probBars");
   bars.innerHTML = "";
   for (let i = 0; i < 6; i++) {
@@ -2039,9 +2219,9 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
     `;
     bars.appendChild(row);
   }
-  document.getElementById("bayesSummary").textContent = hasSelfG
-    ? `自G(${selfG}G) 最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`
-    : "自G未入力（事前分布）";
+  document.getElementById("bayesSummary").textContent = hasData
+    ? `自G(${selfG}G・${trackedCount}項目) 最尤: 設定${bestSetting}（${(probs[bestSetting - 1] * 100).toFixed(1)}%）`
+    : (trackedCount === 0 ? "計測中の項目なし（事前分布）" : "自G未入力（事前分布）");
   document.getElementById("tableMachineName").textContent = `${m.name}（自G ${selfG}G）`;
 
   const rowsSpec = [
@@ -2053,11 +2233,12 @@ function renderBayesTab(probs, bestSetting, hasSelfG, selfG, m) {
     ["cherry", "チェリー", state.cherry, m.cherry]
   ];
 
-  document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([key, label, cnt, arr]) => {
-    const actual = fmtRate(cnt, selfG);
-    const lv = getItemSettingLevel(key, cnt, selfG, m);
+  document.getElementById("theoryTbody").innerHTML = rowsSpec.map(([key, label, val, arr]) => {
+    const tracked = isTracked(val);
+    const actual = tracked ? fmtRate(Number(val), selfG) : "未計測(-)";
+    const lv = getItemSettingLevel(key, val, selfG, m);
     const tds = arr.map(p => `<td>1/${(1 / p).toFixed(1)}</td>`).join("");
-    return `<tr><td><b>${label}</b></td><td><span class="inline-dot dot-${lv}"></span>${actual}</td>${tds}</tr>`;
+    return `<tr class="${tracked ? '' : 'row-untracked'}"><td><b>${label}</b></td><td><span class="inline-dot dot-${lv}"></span>${actual}</td>${tds}</tr>`;
   }).join("");
 }
 
@@ -2124,7 +2305,7 @@ wireSwitch("sw-mode", () => {
 });
 wireSwitch("sw-undo", doUndo);
 wireSwitch("sw-reset", () => {
-  if (!confirm("カウント・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
+  if (!confirm("カウント（未計測-へ）・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
   const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
   state = { ...defaultState(), ...keep };
   directOpen = false;
@@ -2230,12 +2411,12 @@ wireSwitch("sw-handoff", () => {
   state.cumReg = reg;
   state.selfGames = 0;
   state.currG = currG;
-  state.soloBig = 0;
-  state.dupBig = 0;
-  state.soloReg = 0;
-  state.dupReg = 0;
-  state.grape = 0;
-  state.cherry = 0;
+  state.soloBig = null;
+  state.dupBig = null;
+  state.soloReg = null;
+  state.dupReg = null;
+  state.grape = null;
+  state.cherry = null;
   state.history = [];
   directOpen = false;
   saveState();
