@@ -1009,6 +1009,374 @@
 
   .judge-verdict { font-size: 17px; font-weight: 900; margin-bottom: 4px; }
 
+  /* ===== Bonus History Tab ===== */
+  .hist-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+
+  .hist-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .hist-tool-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hist-mini-btn {
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .hist-mini-btn:active { transform: scale(0.96); }
+
+  .hist-empty {
+    text-align: center;
+    padding: 26px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+    border-radius: 12px;
+    background: rgba(10, 8, 20, 0.55);
+  }
+
+  .hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hist-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 12px;
+    background: rgba(12, 10, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .hist-item.is-big { border-left: 3px solid #f43f5e; }
+  .hist-item.is-reg { border-left: 3px solid #38bdf8; }
+
+  .hist-no {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hist-main {
+    min-width: 0;
+  }
+
+  .hist-row-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+
+  .hist-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }
+
+  .hb-big { background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(244, 63, 94, 0.65); color: #fda4af; }
+  .hb-dup-big { background: rgba(192, 38, 211, 0.24); border: 1px solid rgba(217, 70, 239, 0.7); color: #f5d0fe; }
+  .hb-reg { background: rgba(56, 189, 248, 0.20); border: 1px solid rgba(56, 189, 248, 0.65); color: #bae6fd; }
+  .hb-dup-reg { background: rgba(234, 179, 8, 0.22); border: 1px solid rgba(250, 204, 21, 0.65); color: #fef08a; }
+
+  .hist-hitg {
+    font-size: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+
+  .hist-hitg.ren { color: #4ade80; }
+  .hist-hitg.hamari { color: #fb7185; }
+
+  .hist-ren-tag {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(34, 197, 94, 0.22);
+    border: 1px solid rgba(74, 222, 128, 0.6);
+    color: #86efac;
+  }
+
+  .hist-time {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
+
+  .hist-row-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: #cbd5e1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-wrap: wrap;
+  }
+
+  .hist-row-sub span { white-space: nowrap; }
+
+  .hist-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .hist-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .hist-icon-btn.del {
+    border-color: rgba(244, 63, 94, 0.42);
+    color: #fda4af;
+  }
+
+  .hist-icon-btn:active { transform: scale(0.92); }
+
+  /* ===== Bonus Confirm / Edit Modal ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(4, 3, 10, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(165deg, rgba(31, 23, 52, 0.98), rgba(14, 11, 24, 0.98));
+    border: 1.5px solid color-mix(in srgb, var(--accent) 72%, rgba(255, 255, 255, 0.25));
+    border-radius: 20px;
+    padding: 16px 15px 15px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 24px var(--accent-glow);
+  }
+
+  .modal-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .modal-sub-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .modal-meta-item {
+    background: rgba(10, 8, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .modal-meta-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .modal-meta-val {
+    font-size: 13px;
+    font-weight: 900;
+    color: #e2e8f0;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-field {
+    background: rgba(10, 8, 20, 0.92);
+    border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 9px;
+  }
+
+  .modal-field.sub-field {
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.14);
+    padding: 7px 10px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+
+  .modal-field input[type="number"] {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .modal-field.sub-field input[type="number"] {
+    font-size: 19px;
+  }
+
+  .modal-field select {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+
+  .modal-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .modal-prev-box {
+    background: color-mix(in srgb, var(--accent) 14%, rgba(10, 8, 20, 0.9));
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    border-radius: 11px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+
+  .modal-prev-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: #cbd5e1;
+  }
+
+  .modal-prev-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-warn {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fb7185;
+    text-align: center;
+    min-height: 16px;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .modal-warn.note { color: #fde047; }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 8px;
+  }
+
+  .modal-btn {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+  }
+
+  .modal-btn:active { transform: scale(0.97); }
+
+  .modal-btn.cancel {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+  }
+
+  .modal-btn.confirm {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #ffffff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  .modal-btn.confirm:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -1018,18 +1386,19 @@
     backdrop-filter: blur(12px);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 6px 8px calc(var(--safe-bot) + 6px);
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(var(--safe-bot) + 6px);
     z-index: 40;
   }
 
   .nav-btn {
+    position: relative;
     background: transparent;
     border: none;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    padding: 5px 4px;
+    padding: 5px 2px;
     border-radius: 10px;
     cursor: pointer;
     display: flex;
@@ -1041,6 +1410,23 @@
   .nav-btn.active {
     color: #fff;
     background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent-2);
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .hidden { display: none !important; }
@@ -1331,6 +1717,50 @@
     </div>
   </section>
 
+  <!-- ===== 新設：ボーナス履歴タブ（別シート） ===== -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>📝 ボーナス履歴サマリー</span>
+        <span id="histMachineLabel">-</span>
+      </div>
+      <div class="hist-summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">記録回数</div>
+          <div class="stat-val" id="histSumTotal">0回</div>
+          <div class="stat-sub" id="histSumSplit">B0 R0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">平均当選G</div>
+          <div class="stat-val" id="histSumAvg">-</div>
+          <div class="stat-sub">履歴平均</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">最大ハマり</div>
+          <div class="stat-val" id="histSumMax">-</div>
+          <div class="stat-sub">最高G</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">100G内連</div>
+          <div class="stat-val" id="histSumRen">-</div>
+          <div class="stat-sub" id="histSumRenCnt">0/0回</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hist-toolbar">
+        <span style="font-size:11px; font-weight:800; color:var(--muted);">⏱ 獲得ログ（総G・自G・ぶどう自動連携）</span>
+        <div class="hist-tool-btns">
+          <button type="button" class="hist-mini-btn" id="histSortBtn">▼ 新しい順</button>
+          <button type="button" class="hist-mini-btn" id="histCopyBtn">📋 履歴コピー</button>
+        </div>
+      </div>
+      <div id="histListWrap"></div>
+      <div class="copy-toast" id="histToast"></div>
+    </div>
+  </section>
+
   <section id="tab-bayes" class="hidden">
     <div class="card">
       <div class="card-title">
@@ -1467,10 +1897,69 @@
   </section>
 </div>
 
+<!-- ===== 総ゲーム数確認＆ボーナス履歴 入力／編集モーダル ===== -->
+<div class="modal-overlay hidden" id="bonusModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title" id="bmTitle">🔴 BIG 獲得ゲーム数確認</div>
+      <span class="modal-sub-pill" id="bmModeTag">新規記録</span>
+    </div>
+
+    <div class="modal-meta" id="bmMetaRow">
+      <div class="modal-meta-item">
+        <div class="modal-meta-lbl">現在の総G</div>
+        <div class="modal-meta-val" id="bmCurTotal">0G</div>
+      </div>
+      <div class="modal-meta-item">
+        <div class="modal-meta-lbl">前回ボナ基準G</div>
+        <div class="modal-meta-val" id="bmBaseTotal">0G</div>
+      </div>
+    </div>
+
+    <div class="modal-field sub-field hidden" id="bmTypeWrap">
+      <label for="bmTypeSelect">ボーナス種別</label>
+      <select id="bmTypeSelect"></select>
+    </div>
+
+    <div class="modal-field">
+      <label for="bmTotalInput" id="bmInputLabel">データランプの「現在総G」を入力</label>
+      <input type="number" id="bmTotalInput" inputmode="numeric" min="0" placeholder="例: 2450">
+    </div>
+
+    <div class="modal-field sub-field hidden" id="bmHitWrap">
+      <label for="bmHitInput">当選G（総G変更で自動再計算／直接修正も可）</label>
+      <input type="number" id="bmHitInput" inputmode="numeric" min="0" placeholder="0">
+    </div>
+
+    <div class="modal-preview" id="bmPreviewRow">
+      <div class="modal-prev-box">
+        <div class="modal-prev-lbl">今回当選G</div>
+        <div class="modal-prev-val" id="bmPrevHitG">-</div>
+      </div>
+      <div class="modal-prev-box">
+        <div class="modal-prev-lbl">更新後 自G</div>
+        <div class="modal-prev-val" id="bmPrevSelfG">-</div>
+      </div>
+    </div>
+
+    <div class="modal-warn" id="bmWarnMsg"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel" id="bmCancelBtn">キャンセル</button>
+      <button type="button" class="modal-btn confirm" id="bmConfirmBtn">✔ 確定して記録</button>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="counter" id="nav-counter">
     <span>🎰</span>
     <span>カウント</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="history" id="nav-history">
+    <span>📝</span>
+    <span>履歴</span>
+    <span class="nav-badge hidden" id="navHistBadge">0</span>
   </button>
   <button type="button" class="nav-btn" data-tab="bayes" id="nav-bayes">
     <span>📈</span>
@@ -1597,6 +2086,8 @@ const PHASES = {
 };
 
 const COUNTER_KEYS = ["grape", "soloBig", "dupBig", "soloReg", "dupReg", "cherry"];
+const BONUS_KEYS = ["soloBig", "dupBig", "soloReg", "dupReg"];
+const ALL_TABS = ["counter", "history", "bayes", "ai"];
 const STORAGE_KEY = "juggler_pro_state_v3";
 const PREV_STORAGE_KEY = "juggler_pro_state_v2";
 const API_KEY_STORAGE = "juggler_pro_gemini_key_v1";
@@ -1613,6 +2104,7 @@ const defaultState = () => ({
   cumBig: 0,
   cumReg: 0,
   currG: 0,
+  lastBonusTotalG: 0,
   grape: null,
   soloBig: null,
   dupBig: null,
@@ -1620,17 +2112,23 @@ const defaultState = () => ({
   dupReg: null,
   cherry: null,
   investUnits: 0,
-  history: []
+  history: [],
+  bonusLogs: [],
+  bonusSortDesc: true
 });
 
 let state = loadState();
 let audioCtx = null;
 let directOpen = false;
 let toastTimer = null;
+let histToastTimer = null;
 let saveToastTimer = null;
 let lastImageBase64 = null;
 let lastOriginalFile = null;
 let aiBusy = false;
+
+// Bonus confirm / edit modal state
+let bonusModalCtx = null; // { mode: "add"|"edit", key, editId, baseG, curTotalG, curSelfG }
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -1681,29 +2179,47 @@ function isTracked(val) {
   return val !== null && val !== undefined && !Number.isNaN(Number(val));
 }
 
+function isBigKey(key) {
+  return key === "soloBig" || key === "dupBig";
+}
+
 function getEffectiveItemConfig(key, m) {
   if (key === "soloBig" && !isTracked(state.dupBig)) {
-    return { btnLabel: "🔴 BIG (合算)", tableLabel: "BIG(合算)", rates: m.totalBig, isMerged: true };
+    return { btnLabel: "🔴 BIG (合算)", tableLabel: "BIG(合算)", shortLabel: "BIG", badgeCls: "hb-big", rates: m.totalBig, isMerged: true };
   }
   if (key === "soloReg" && !isTracked(state.dupReg)) {
-    return { btnLabel: "🔵 REG (合算)", tableLabel: "REG(合算)", rates: m.totalReg, isMerged: true };
+    return { btnLabel: "🔵 REG (合算)", tableLabel: "REG(合算)", shortLabel: "REG", badgeCls: "hb-reg", rates: m.totalReg, isMerged: true };
   }
   const defaults = {
-    grape:   { btnLabel: "ぶどう",    tableLabel: "ぶどう",   rates: m.grape },
-    soloBig: { btnLabel: "🔴 単独BIG", tableLabel: "単独BIG",  rates: m.soloBig },
-    dupBig:  { btnLabel: "🟣 重複BIG", tableLabel: "重複BIG",  rates: m.dupBig },
-    soloReg: { btnLabel: "🔵 単独REG", tableLabel: "単独REG",  rates: m.soloReg },
-    dupReg:  { btnLabel: "🟡 重複REG", tableLabel: "重複REG",  rates: m.dupReg },
-    cherry:  { btnLabel: "🍒 チェリー", tableLabel: "チェリー", rates: m.cherry }
+    grape:   { btnLabel: "ぶどう",    tableLabel: "ぶどう",   shortLabel: "ぶどう", badgeCls: "",          rates: m.grape },
+    soloBig: { btnLabel: "🔴 単独BIG", tableLabel: "単独BIG",  shortLabel: "単BB",  badgeCls: "hb-big",    rates: m.soloBig },
+    dupBig:  { btnLabel: "🟣 重複BIG", tableLabel: "重複BIG",  shortLabel: "重BB",  badgeCls: "hb-dup-big", rates: m.dupBig },
+    soloReg: { btnLabel: "🔵 単独REG", tableLabel: "単独REG",  shortLabel: "単RB",  badgeCls: "hb-reg",    rates: m.soloReg },
+    dupReg:  { btnLabel: "🟡 重複REG", tableLabel: "重複REG",  shortLabel: "重RB",  badgeCls: "hb-dup-reg", rates: m.dupReg },
+    cherry:  { btnLabel: "🍒 チェリー", tableLabel: "チェリー", shortLabel: "チェリー", badgeCls: "",        rates: m.cherry }
   };
   return { ...defaults[key], isMerged: false };
+}
+
+function getLogBadgeInfo(log) {
+  if (log.key === "dupBig") return { text: "重複BIG", short: "重BB", cls: "hb-dup-big" };
+  if (log.key === "dupReg") return { text: "重複REG", short: "重RB", cls: "hb-dup-reg" };
+  if (log.key === "soloBig") {
+    const merged = log.label === "BIG(合算)";
+    return { text: merged ? "BIG" : "単独BIG", short: merged ? "BB" : "単BB", cls: "hb-big" };
+  }
+  const merged = log.label === "REG(合算)";
+  return { text: merged ? "REG" : "単独REG", short: merged ? "RB" : "単RB", cls: "hb-reg" };
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return { ...defaultState(), ...JSON.parse(raw) };
+      const merged = { ...defaultState(), ...JSON.parse(raw) };
+      if (!Array.isArray(merged.bonusLogs)) merged.bonusLogs = [];
+      if (!Array.isArray(merged.history)) merged.history = [];
+      return merged;
     }
     const prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
     if (prevRaw) {
@@ -1781,6 +2297,353 @@ function pushHistory(entry) {
   if (state.history.length > 30) state.history.shift();
 }
 
+function formatNowHM() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function getBaseBonusTotalG() {
+  if (state.bonusLogs && state.bonusLogs.length > 0) {
+    return Number(state.bonusLogs[state.bonusLogs.length - 1].totalG) || 0;
+  }
+  if (state.lastBonusTotalG && state.lastBonusTotalG > 0) {
+    return Number(state.lastBonusTotalG);
+  }
+  return Math.max(0, (state.games || 0) - (state.selfGames || 0));
+}
+
+/* ===== Bonus Confirm / Edit Modal ===== */
+function populateBonusTypeSelect(selectedKey) {
+  const sel = document.getElementById("bmTypeSelect");
+  const m = MACHINES[state.machine];
+  sel.innerHTML = BONUS_KEYS.map(k => {
+    const cfg = getEffectiveItemConfig(k, m);
+    return `<option value="${k}" ${k === selectedKey ? "selected" : ""}>${cfg.btnLabel}</option>`;
+  }).join("");
+}
+
+function openBonusAddModal(key) {
+  const m = MACHINES[state.machine];
+  const cfg = getEffectiveItemConfig(key, m);
+  const curTotal = state.games || 0;
+  const curSelf = state.selfGames || 0;
+  const baseG = getBaseBonusTotalG();
+
+  bonusModalCtx = {
+    mode: "add",
+    key,
+    editId: null,
+    baseG,
+    curTotalG: curTotal,
+    curSelfG: curSelf
+  };
+
+  document.getElementById("bmTitle").textContent = `${cfg.btnLabel} 獲得記録`;
+  document.getElementById("bmModeTag").textContent = "新規記録";
+  document.getElementById("bmMetaRow").classList.remove("hidden");
+  document.getElementById("bmCurTotal").textContent = `${curTotal.toLocaleString()}G`;
+  document.getElementById("bmBaseTotal").textContent = `${baseG.toLocaleString()}G`;
+  document.getElementById("bmTypeWrap").classList.add("hidden");
+  document.getElementById("bmHitWrap").classList.add("hidden");
+  document.getElementById("bmPreviewRow").classList.remove("hidden");
+  document.getElementById("bmInputLabel").textContent = "データランプの「現在総G」を入力";
+  document.getElementById("bmConfirmBtn").textContent = "✔ 確定して記録";
+
+  const inp = document.getElementById("bmTotalInput");
+  inp.value = curTotal > 0 ? String(curTotal) : "";
+  updateBonusModalPreview();
+
+  document.getElementById("bonusModal").classList.remove("hidden");
+  beep("tap");
+  setTimeout(() => {
+    inp.focus();
+    inp.select();
+  }, 60);
+}
+
+function openBonusEditModal(logId) {
+  const idx = state.bonusLogs.findIndex(x => x.id === logId);
+  if (idx < 0) return;
+  const log = state.bonusLogs[idx];
+  const prevTotal = idx > 0
+    ? Number(state.bonusLogs[idx - 1].totalG) || 0
+    : Math.max(0, (Number(log.totalG) || 0) - (Number(log.hitG) || 0));
+
+  bonusModalCtx = {
+    mode: "edit",
+    key: log.key,
+    editId: logId,
+    editIndex: idx,
+    baseG: prevTotal,
+    origTotalG: Number(log.totalG) || 0,
+    origHitG: Number(log.hitG) || 0
+  };
+
+  populateBonusTypeSelect(log.key);
+  document.getElementById("bmTitle").textContent = `✎ 履歴 #${idx + 1} を編集`;
+  document.getElementById("bmModeTag").textContent = log.time || "編集";
+  document.getElementById("bmMetaRow").classList.add("hidden");
+  document.getElementById("bmTypeWrap").classList.remove("hidden");
+  document.getElementById("bmHitWrap").classList.remove("hidden");
+  document.getElementById("bmPreviewRow").classList.add("hidden");
+  document.getElementById("bmInputLabel").textContent = "獲得時の総ゲーム数";
+  document.getElementById("bmConfirmBtn").textContent = "✔ 変更を保存";
+
+  const totalInp = document.getElementById("bmTotalInput");
+  const hitInp = document.getElementById("bmHitInput");
+  totalInp.value = String(log.totalG);
+  hitInp.value = String(log.hitG);
+  updateBonusModalPreview();
+
+  document.getElementById("bonusModal").classList.remove("hidden");
+  beep("tap");
+  setTimeout(() => {
+    totalInp.focus();
+  }, 60);
+}
+
+function closeBonusModal() {
+  bonusModalCtx = null;
+  document.getElementById("bonusModal").classList.add("hidden");
+}
+
+function updateBonusModalPreview() {
+  if (!bonusModalCtx) return;
+  const raw = document.getElementById("bmTotalInput").value.trim();
+  const warnEl = document.getElementById("bmWarnMsg");
+  const confirmBtn = document.getElementById("bmConfirmBtn");
+  warnEl.className = "modal-warn";
+
+  if (raw === "" || Number.isNaN(Number(raw))) {
+    if (bonusModalCtx.mode === "add") {
+      document.getElementById("bmPrevHitG").textContent = "-";
+      document.getElementById("bmPrevSelfG").textContent = "-";
+    }
+    warnEl.textContent = "総ゲーム数を入力してくれ";
+    confirmBtn.disabled = true;
+    return;
+  }
+
+  const val = Math.floor(Number(raw));
+  if (val < 0) {
+    warnEl.textContent = "0以上の整数を入力してくれ";
+    confirmBtn.disabled = true;
+    return;
+  }
+
+  if (bonusModalCtx.mode === "add") {
+    const { baseG, curTotalG, curSelfG } = bonusModalCtx;
+    const hitG = val - baseG;
+    const delta = val - curTotalG;
+    const nextSelf = Math.max(0, curSelfG + delta);
+
+    document.getElementById("bmPrevHitG").textContent = hitG >= 0 ? `${hitG}G` : "エラー";
+    document.getElementById("bmPrevSelfG").textContent = `${nextSelf.toLocaleString()}G`;
+
+    if (val < baseG) {
+      warnEl.textContent = `前回ボナ基準G（${baseG.toLocaleString()}G）未満のため登録不可`;
+      confirmBtn.disabled = true;
+      return;
+    }
+
+    if (val < curTotalG) {
+      warnEl.className = "modal-warn note";
+      warnEl.textContent = `※現在総Gより ${Math.abs(delta)}G 少ないため差し引いて補正するぞ`;
+    } else if (delta > 0) {
+      warnEl.className = "modal-warn note";
+      warnEl.textContent = `現在総Gから +${delta}G を総G・自Gへ同時加算`;
+    } else {
+      warnEl.textContent = "";
+    }
+    confirmBtn.disabled = false;
+    return;
+  }
+
+  // Edit mode validation
+  const hitRaw = document.getElementById("bmHitInput").value.trim();
+  if (hitRaw === "" || Number.isNaN(Number(hitRaw)) || Number(hitRaw) < 0) {
+    warnEl.textContent = "当選Gは0以上の整数を入力してくれ";
+    confirmBtn.disabled = true;
+    return;
+  }
+  warnEl.textContent = "";
+  confirmBtn.disabled = false;
+}
+
+function confirmBonusModal() {
+  if (!bonusModalCtx) return;
+  const raw = document.getElementById("bmTotalInput").value.trim();
+  if (raw === "" || Number.isNaN(Number(raw))) return;
+  const newTotalG = Math.max(0, Math.floor(Number(raw)));
+
+  if (bonusModalCtx.mode === "add") {
+    const { key, baseG, curTotalG, curSelfG } = bonusModalCtx;
+    if (newTotalG < baseG) return;
+
+    const m = MACHINES[state.machine];
+    const cfg = getEffectiveItemConfig(key, m);
+    const prevVal = Number(state[key]);
+    const prevCurrG = state.currG || 0;
+    const prevCumBig = state.cumBig || 0;
+    const prevCumReg = state.cumReg || 0;
+    const prevLastBonusG = state.lastBonusTotalG || 0;
+
+    const delta = newTotalG - curTotalG;
+    const nextSelfG = Math.max(0, curSelfG + delta);
+    const hitG = Math.max(0, newTotalG - baseG);
+    const isBig = isBigKey(key);
+    const logId = "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+    pushHistory({
+      type: "bonusModal",
+      key,
+      logId,
+      prev: {
+        keyVal: prevVal,
+        games: curTotalG,
+        selfGames: curSelfG,
+        currG: prevCurrG,
+        cumBig: prevCumBig,
+        cumReg: prevCumReg,
+        lastBonusTotalG: prevLastBonusG
+      }
+    });
+
+    state[key] = prevVal + 1;
+    state.games = newTotalG;
+    state.selfGames = nextSelfG;
+    state.currG = 0;
+    state.lastBonusTotalG = newTotalG;
+    if (isBig) state.cumBig = prevCumBig + 1;
+    else state.cumReg = prevCumReg + 1;
+
+    state.bonusLogs.push({
+      id: logId,
+      time: formatNowHM(),
+      key,
+      label: cfg.tableLabel,
+      isBig,
+      hitG,
+      totalG: newTotalG,
+      selfG: nextSelfG,
+      grape: isTracked(state.grape) ? Number(state.grape) : null
+    });
+
+    closeBonusModal();
+    beep("bonus");
+    showHitFeedback("btn-" + key, "card-" + key, `+1 (${hitG}G)`, "plus");
+    saveState();
+    renderAll();
+    return;
+  }
+
+  // Edit mode commit
+  const { editId } = bonusModalCtx;
+  const idx = state.bonusLogs.findIndex(x => x.id === editId);
+  if (idx < 0) {
+    closeBonusModal();
+    return;
+  }
+
+  const log = state.bonusLogs[idx];
+  const oldKey = log.key;
+  const oldIsBig = log.isBig;
+  const oldTotalG = Number(log.totalG) || 0;
+  const newKey = document.getElementById("bmTypeSelect").value;
+  const newIsBig = isBigKey(newKey);
+  const newHitG = Math.max(0, Math.floor(Number(document.getElementById("bmHitInput").value) || 0));
+  const m = MACHINES[state.machine];
+  const newCfg = getEffectiveItemConfig(newKey, m);
+
+  if (oldKey !== newKey) {
+    if (isTracked(state[oldKey]) && Number(state[oldKey]) > 0) {
+      state[oldKey] = Number(state[oldKey]) - 1;
+    }
+    state[newKey] = isTracked(state[newKey]) ? Number(state[newKey]) + 1 : 1;
+    if (oldIsBig !== newIsBig) {
+      if (oldIsBig) {
+        state.cumBig = Math.max(0, (state.cumBig || 0) - 1);
+        state.cumReg = (state.cumReg || 0) + 1;
+      } else {
+        state.cumReg = Math.max(0, (state.cumReg || 0) - 1);
+        state.cumBig = (state.cumBig || 0) + 1;
+      }
+    }
+  }
+
+  const diffTotal = newTotalG - oldTotalG;
+  log.key = newKey;
+  log.isBig = newIsBig;
+  log.label = newCfg.tableLabel;
+  log.totalG = newTotalG;
+  log.hitG = newHitG;
+  if (diffTotal !== 0) {
+    log.selfG = Math.max(0, (Number(log.selfG) || 0) + diffTotal);
+    // 次の履歴がある場合は当選Gを自動整合
+    if (idx + 1 < state.bonusLogs.length) {
+      const nxt = state.bonusLogs[idx + 1];
+      if ((Number(nxt.totalG) || 0) >= newTotalG) {
+        nxt.hitG = (Number(nxt.totalG) || 0) - newTotalG;
+      }
+    }
+    // 最新の履歴だった場合は現在の総G・自G・基準Gも追従
+    if (idx === state.bonusLogs.length - 1) {
+      state.lastBonusTotalG = newTotalG;
+      if ((state.games || 0) === oldTotalG) {
+        state.games = newTotalG;
+        state.selfGames = Math.max(0, (state.selfGames || 0) + diffTotal);
+      }
+    }
+  }
+
+  closeBonusModal();
+  beep("bonus");
+  showHistToast(`履歴 #${idx + 1} を更新したぞ`, true);
+  saveState();
+  renderAll();
+}
+
+function deleteBonusLog(logId) {
+  const idx = state.bonusLogs.findIndex(x => x.id === logId);
+  if (idx < 0) return;
+  const log = state.bonusLogs[idx];
+  const badge = getLogBadgeInfo(log);
+  if (!confirm(`履歴 #${idx + 1}（${badge.text} / ${log.hitG}G / 総${log.totalG}G）を削除するぞ。\n対応するボーナス回数・累計も -1 するがよいか？`)) {
+    return;
+  }
+
+  state.bonusLogs.splice(idx, 1);
+
+  if (isTracked(state[log.key]) && Number(state[log.key]) > 0) {
+    state[log.key] = Number(state[log.key]) - 1;
+  }
+  if (log.isBig) state.cumBig = Math.max(0, (state.cumBig || 0) - 1);
+  else state.cumReg = Math.max(0, (state.cumReg || 0) - 1);
+
+  // 削除後の次レコードの当選Gを前後から再計算
+  if (idx < state.bonusLogs.length) {
+    const prevBase = idx > 0
+      ? (Number(state.bonusLogs[idx - 1].totalG) || 0)
+      : Math.max(0, (state.games || 0) - (state.selfGames || 0));
+    const nxt = state.bonusLogs[idx];
+    if ((Number(nxt.totalG) || 0) >= prevBase) {
+      nxt.hitG = (Number(nxt.totalG) || 0) - prevBase;
+    }
+  }
+
+  if (state.bonusLogs.length > 0) {
+    state.lastBonusTotalG = Number(state.bonusLogs[state.bonusLogs.length - 1].totalG) || 0;
+  } else {
+    state.lastBonusTotalG = Math.max(0, (state.games || 0) - (state.selfGames || 0));
+  }
+
+  beep("minus");
+  showHistToast(`履歴 #${idx + 1} を削除したぞ`, true);
+  saveState();
+  renderAll();
+}
+
 function openDirectPanel(focusId = null) {
   directOpen = true;
   document.getElementById("dir-totalG").value = state.games || 0;
@@ -1814,6 +2677,7 @@ function applyDirectInput() {
   const prevSelf = state.selfGames || 0;
   const prevBig = state.cumBig || 0;
   const prevReg = state.cumReg || 0;
+  const prevLastBonus = state.lastBonusTotalG || 0;
 
   let nextTotal = Math.max(0, Math.floor(Number(document.getElementById("dir-totalG").value) || 0));
   let nextSelf = Math.max(0, Math.floor(Number(document.getElementById("dir-selfG").value) || 0));
@@ -1855,7 +2719,8 @@ function applyDirectInput() {
       games: prevTotal,
       selfGames: prevSelf,
       cumBig: prevBig,
-      cumReg: prevReg
+      cumReg: prevReg,
+      lastBonusTotalG: prevLastBonus
     }
   });
 
@@ -1863,6 +2728,10 @@ function applyDirectInput() {
   state.selfGames = nextSelf;
   state.cumBig = nextBig;
   state.cumReg = nextReg;
+  // 履歴0件＆自G=0で打ち始め総Gを入力した場合は基準Gを同期
+  if ((!state.bonusLogs || state.bonusLogs.length === 0) && nextSelf === 0) {
+    state.lastBonusTotalG = nextTotal;
+  }
   directOpen = false;
   beep("bonus");
   saveState();
@@ -1892,10 +2761,13 @@ function applyCounter(key, isBonus = false) {
       return;
     }
 
-    const nextVal = prevVal + 1;
-    const cumBigDelta = (key === "soloBig" || key === "dupBig") ? 1 : 0;
-    const cumRegDelta = (key === "soloReg" || key === "dupReg") ? 1 : 0;
+    // BIG / REG の加算時は総ゲーム数確認ダイアログを開く
+    if (isBonus) {
+      openBonusAddModal(key);
+      return;
+    }
 
+    const nextVal = prevVal + 1;
     pushHistory({
       type: "counter",
       key,
@@ -1903,18 +2775,16 @@ function applyCounter(key, isBonus = false) {
       nextVal,
       gameStep: 1,
       selfStep: 1,
-      cumBigDelta,
-      cumRegDelta
+      cumBigDelta: 0,
+      cumRegDelta: 0
     });
 
     state[key] = nextVal;
     state.games += 1;
     state.selfGames = (state.selfGames || 0) + 1;
     state.currG += 1;
-    if (cumBigDelta) state.cumBig = Math.max(0, (state.cumBig || 0) + cumBigDelta);
-    if (cumRegDelta) state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
 
-    beep(isBonus ? "bonus" : "tap");
+    beep("tap");
     showHitFeedback("btn-" + key, "card-" + key, "+1", "plus");
     saveState();
     renderAll();
@@ -2006,7 +2876,19 @@ function stepInvest(units) {
 function doUndo() {
   const last = state.history.pop();
   if (!last) return;
-  if (last.type === "counter") {
+  if (last.type === "bonusModal" && last.prev) {
+    state[last.key] = last.prev.keyVal;
+    state.games = last.prev.games;
+    state.selfGames = last.prev.selfGames;
+    state.currG = last.prev.currG;
+    state.cumBig = last.prev.cumBig;
+    state.cumReg = last.prev.cumReg;
+    state.lastBonusTotalG = last.prev.lastBonusTotalG;
+    if (last.logId && Array.isArray(state.bonusLogs)) {
+      const idx = state.bonusLogs.findIndex(x => x.id === last.logId);
+      if (idx >= 0) state.bonusLogs.splice(idx, 1);
+    }
+  } else if (last.type === "counter") {
     state[last.key] = last.prevVal;
     if (last.gameStep) {
       state.games = Math.max(0, state.games - last.gameStep);
@@ -2039,6 +2921,9 @@ function doUndo() {
     state.selfGames = last.prev.selfGames;
     state.cumBig = last.prev.cumBig;
     state.cumReg = last.prev.cumReg;
+    if (last.prev.lastBonusTotalG !== undefined) {
+      state.lastBonusTotalG = last.prev.lastBonusTotalG;
+    }
   } else if (last.type === "invest") {
     state.investUnits = Math.max(0, state.investUnits - last.diff);
   }
@@ -2257,6 +3142,28 @@ function buildTrackedSmallRoleParts(selfG) {
   return parts;
 }
 
+function buildCompactBonusLogLine() {
+  if (!state.bonusLogs || state.bonusLogs.length === 0) return "";
+  const seq = state.bonusLogs.map(log => `${log.hitG}G(${getLogBadgeInfo(log).short})`).join("→");
+  return `ボーナス履歴(${state.bonusLogs.length}件): ${seq}`;
+}
+
+function buildBonusHistoryCopyText() {
+  const m = MACHINES[state.machine];
+  const ph = PHASES[state.phase];
+  const lines = [`【ボーナス履歴｜${m.name}｜${ph.label}】`];
+  if (!state.bonusLogs || state.bonusLogs.length === 0) {
+    lines.push("履歴なし");
+    return lines.join("\n");
+  }
+  state.bonusLogs.forEach((log, idx) => {
+    const b = getLogBadgeInfo(log);
+    const grStr = log.grape !== null && log.grape !== undefined ? ` / 🍇${log.grape}` : "";
+    lines.push(`#${idx + 1} [${log.time}] ${b.text} ${log.hitG}G (総${log.totalG}G / 自${log.selfG}G${grStr})`);
+  });
+  return lines.join("\n");
+}
+
 function buildConsultText() {
   const m = MACHINES[state.machine];
   const ph = PHASES[state.phase];
@@ -2280,6 +3187,10 @@ function buildConsultText() {
   const roleParts = buildTrackedSmallRoleParts(selfG);
   if (roleParts.length > 0) {
     lines.push(`自G小役: ${roleParts.join(" / ")}`);
+  }
+  const histLine = buildCompactBonusLogLine();
+  if (histLine) {
+    lines.push(histLine);
   }
 
   const { bestSetting, probs, hasData } = computeBayes();
@@ -2316,6 +3227,11 @@ function buildEndReportText() {
   const roleParts = buildTrackedSmallRoleParts(selfG);
   if (roleParts.length > 0) {
     lines.push(`小役(自G): ${roleParts.join(" / ")}`);
+  }
+
+  const histLine = buildCompactBonusLogLine();
+  if (histLine) {
+    lines.push(histLine);
   }
 
   const { bestSetting, probs, hasData } = computeBayes();
@@ -2366,6 +3282,16 @@ function showCopyToast(msg, isOk) {
   }, 3400);
 }
 
+function showHistToast(msg, isOk) {
+  const toast = document.getElementById("histToast");
+  toast.style.color = isOk ? "#34d399" : "#fb7185";
+  toast.textContent = msg;
+  if (histToastTimer) clearTimeout(histToastTimer);
+  histToastTimer = setTimeout(() => {
+    toast.textContent = "";
+  }, 3200);
+}
+
 function showSaveImgToast(msg, color = "#38bdf8") {
   const toast = document.getElementById("saveImgToast");
   toast.style.color = color;
@@ -2410,7 +3336,6 @@ async function saveCurrentImageToPhone() {
       ? new File([lastOriginalFile], fileName, { type: mime })
       : new File([base64ToBlob(lastImageBase64, "image/jpeg")], fileName, { type: "image/jpeg" });
 
-    // 1. iPhone標準の共有シート（「画像を保存」1タップでカメラロールへ）
     if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [shareFile] }))) {
       await navigator.share({
         files: [shareFile],
@@ -2421,7 +3346,6 @@ async function saveCurrentImageToPhone() {
       return;
     }
 
-    // 2. 非対応環境フォールバック（ダウンロード）
     const url = URL.createObjectURL(shareFile);
     const a = document.createElement("a");
     a.href = url;
@@ -2445,7 +3369,7 @@ async function runCopyConsult() {
   const txt = buildConsultText();
   const ok = await copyTextToClipboard(txt);
   if (ok) {
-    showCopyToast("相談用コピー完了！（計測項目のみ反映）", true);
+    showCopyToast("相談用コピー完了！（計測項目・履歴反映）", true);
     beep("bonus");
   } else {
     showCopyToast("コピー失敗。権限かブラウザ設定を確認してくれ", false);
@@ -2463,6 +3387,81 @@ async function runCopyReport() {
     showCopyToast("コピー失敗。権限かブラウザ設定を確認してくれ", false);
     beep("minus");
   }
+}
+
+function renderHistoryTab(m) {
+  const logs = Array.isArray(state.bonusLogs) ? state.bonusLogs : [];
+  const total = logs.length;
+  const badge = document.getElementById("navHistBadge");
+  if (total > 0) {
+    badge.textContent = String(total);
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  document.getElementById("histMachineLabel").textContent = m.name;
+  document.getElementById("histSortBtn").textContent = state.bonusSortDesc ? "▼ 新しい順" : "▲ 古い順";
+
+  const bbCnt = logs.filter(x => x.isBig).length;
+  const rbCnt = total - bbCnt;
+  document.getElementById("histSumTotal").textContent = `${total}回`;
+  document.getElementById("histSumSplit").textContent = `B${bbCnt} R${rbCnt}`;
+
+  if (total === 0) {
+    document.getElementById("histSumAvg").textContent = "-";
+    document.getElementById("histSumMax").textContent = "-";
+    document.getElementById("histSumRen").textContent = "-";
+    document.getElementById("histSumRenCnt").textContent = "0/0回";
+    document.getElementById("histListWrap").innerHTML =
+      `<div class="hist-empty">まだボーナス履歴がないぞ。<br>カウント画面でBIG／REGを計測ONにしてから押すと、<br>総ゲーム数確認ダイアログが開いてここに自動記録される！</div>`;
+    return;
+  }
+
+  const hits = logs.map(x => Number(x.hitG) || 0);
+  const avgG = Math.round(hits.reduce((a, b) => a + b, 0) / total);
+  const maxG = Math.max(...hits);
+  const renCnt = hits.filter(g => g <= 100).length;
+  const renPct = Math.round((renCnt / total) * 100);
+
+  document.getElementById("histSumAvg").textContent = `${avgG}G`;
+  document.getElementById("histSumMax").textContent = `${maxG}G`;
+  document.getElementById("histSumRen").textContent = `${renPct}%`;
+  document.getElementById("histSumRenCnt").textContent = `${renCnt}/${total}回`;
+
+  const indexed = logs.map((log, idx) => ({ log, no: idx + 1 }));
+  if (state.bonusSortDesc) indexed.reverse();
+
+  const wrap = document.getElementById("histListWrap");
+  wrap.innerHTML = `<div class="hist-list">${indexed.map(({ log, no }) => {
+    const b = getLogBadgeInfo(log);
+    const hitG = Number(log.hitG) || 0;
+    const hitCls = hitG <= 100 ? "ren" : (hitG >= 300 ? "hamari" : "");
+    const renTag = hitG <= 100 ? `<span class="hist-ren-tag">連</span>` : "";
+    const grTxt = (log.grape !== null && log.grape !== undefined) ? `🍇${log.grape}` : `🍇-`;
+    return `
+      <div class="hist-item ${log.isBig ? 'is-big' : 'is-reg'}">
+        <div class="hist-no">#${no}</div>
+        <div class="hist-main">
+          <div class="hist-row-top">
+            <span class="hist-badge ${b.cls}">${b.text}</span>
+            <span class="hist-hitg ${hitCls}">${hitG}G</span>
+            ${renTag}
+            <span class="hist-time">${log.time || "--:--"}</span>
+          </div>
+          <div class="hist-row-sub">
+            <span>総 ${(Number(log.totalG) || 0).toLocaleString()}G</span>
+            <span>自 ${(Number(log.selfG) || 0).toLocaleString()}G</span>
+            <span>${grTxt}</span>
+          </div>
+        </div>
+        <div class="hist-actions">
+          <button type="button" class="hist-icon-btn" data-act="edit" data-id="${log.id}" aria-label="編集">✎</button>
+          <button type="button" class="hist-icon-btn del" data-act="del" data-id="${log.id}" aria-label="削除">✕</button>
+        </div>
+      </div>
+    `;
+  }).join("")}</div>`;
 }
 
 function renderAll() {
@@ -2624,6 +3623,7 @@ function renderAll() {
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
   renderDirectPanel();
+  renderHistoryTab(m);
   renderBayesTab(probs, bestSetting, hasData, trackedCount, selfG, m);
   renderAiSettingEstimate();
   syncHapticInputs();
@@ -2729,8 +3729,14 @@ wireSwitch("sw-mode", () => {
 });
 wireSwitch("sw-undo", doUndo);
 wireSwitch("sw-reset", () => {
-  if (!confirm("カウント（未計測-へ）・自G・累計・投資額・履歴をリセットするぞ。いいか？")) return;
-  const keep = { machine: state.machine, phase: state.phase, soundOn: state.soundOn, hapticOn: state.hapticOn };
+  if (!confirm("カウント（未計測-へ）・自G・累計・投資額・ボーナス履歴をすべてリセットするぞ。いいか？")) return;
+  const keep = {
+    machine: state.machine,
+    phase: state.phase,
+    soundOn: state.soundOn,
+    hapticOn: state.hapticOn,
+    bonusSortDesc: state.bonusSortDesc
+  };
   state = { ...defaultState(), ...keep };
   directOpen = false;
   saveState();
@@ -2744,6 +3750,61 @@ wireSwitch("sw-dupBig", () => applyCounter("dupBig", true));
 wireSwitch("sw-soloReg", () => applyCounter("soloReg", true));
 wireSwitch("sw-dupReg", () => applyCounter("dupReg", true));
 wireSwitch("sw-cherry", () => applyCounter("cherry", false));
+
+// Bonus Modal Events
+document.getElementById("bmTotalInput").addEventListener("input", () => {
+  if (bonusModalCtx && bonusModalCtx.mode === "edit") {
+    const v = Math.floor(Number(document.getElementById("bmTotalInput").value));
+    if (!Number.isNaN(v) && v >= bonusModalCtx.baseG) {
+      document.getElementById("bmHitInput").value = String(v - bonusModalCtx.baseG);
+    }
+  }
+  updateBonusModalPreview();
+});
+document.getElementById("bmHitInput").addEventListener("input", updateBonusModalPreview);
+document.getElementById("bmCancelBtn").addEventListener("click", () => {
+  closeBonusModal();
+  beep("minus");
+});
+document.getElementById("bmConfirmBtn").addEventListener("click", confirmBonusModal);
+document.getElementById("bonusModal").addEventListener("click", (e) => {
+  if (e.target.id === "bonusModal") {
+    closeBonusModal();
+  }
+});
+document.getElementById("bmTotalInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !document.getElementById("bmConfirmBtn").disabled) {
+    e.preventDefault();
+    confirmBonusModal();
+  }
+});
+
+// History Tab Events
+document.getElementById("histSortBtn").addEventListener("click", () => {
+  if (shouldBlockAsScroll()) return;
+  state.bonusSortDesc = !state.bonusSortDesc;
+  beep("tap");
+  saveState();
+  renderAll();
+});
+
+document.getElementById("histCopyBtn").addEventListener("click", async () => {
+  if (shouldBlockAsScroll()) return;
+  const txt = buildBonusHistoryCopyText();
+  const ok = await copyTextToClipboard(txt);
+  showHistToast(ok ? "ボーナス履歴をコピーしたぞ！" : "コピー失敗。ブラウザ設定を確認してくれ", ok);
+  beep(ok ? "bonus" : "minus");
+});
+
+document.getElementById("histListWrap").addEventListener("click", (e) => {
+  if (shouldBlockAsScroll()) return;
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  if (act === "edit") openBonusEditModal(id);
+  else if (act === "del") deleteBonusLog(id);
+});
 
 // Invest & Copy switches
 wireSwitch("sw-invMinus", () => stepInvest(-1));
@@ -2769,7 +3830,6 @@ wireSwitch("sw-saveKey", () => {
   beep("tap");
 });
 
-// Save Image button (direct click handler required for iOS Web Share API)
 document.getElementById("saveImgBtn").addEventListener("click", () => {
   if (shouldBlockAsScroll()) return;
   saveCurrentImageToPhone();
@@ -2851,6 +3911,7 @@ wireSwitch("sw-handoff", () => {
   state.cumReg = reg;
   state.selfGames = 0;
   state.currG = currG;
+  state.lastBonusTotalG = Math.max(0, totalG - currG);
   state.soloBig = null;
   state.dupBig = null;
   state.soloReg = null;
@@ -2858,13 +3919,14 @@ wireSwitch("sw-handoff", () => {
   state.grape = null;
   state.cherry = null;
   state.history = [];
+  state.bonusLogs = [];
   directOpen = false;
   saveState();
   renderAll();
   beep("bonus");
 
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "counter"));
-  ["counter", "bayes", "ai"].forEach(t => {
+  ALL_TABS.forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== "counter");
   });
 });
@@ -2900,7 +3962,7 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
     if (shouldBlockAsScroll()) return;
     const target = btn.dataset.tab;
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
-    ["counter", "bayes", "ai"].forEach(t => {
+    ALL_TABS.forEach(t => {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
     });
   });
