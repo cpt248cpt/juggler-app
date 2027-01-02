@@ -138,11 +138,12 @@
     background: var(--card-2);
     color: var(--text);
     border-radius: 999px;
-    padding: 5px 10px;
-    font-size: 11px;
+    padding: 5px 8px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     display: inline-block;
+    white-space: nowrap;
   }
 
   .pill-btn.active {
@@ -635,6 +636,27 @@
     padding: 10px 32px 10px 12px;
   }
 
+  .cnt-btn.clr-soloBig:not(.untracked) {
+    border-color: rgba(239, 68, 68, 0.62);
+    background: linear-gradient(145deg, rgba(239, 68, 68, 0.16), rgba(20, 14, 34, 0.94));
+  }
+  .cnt-btn.clr-dupBig:not(.untracked) {
+    border-color: rgba(217, 70, 239, 0.62);
+    background: linear-gradient(145deg, rgba(217, 70, 239, 0.16), rgba(20, 14, 34, 0.94));
+  }
+  .cnt-btn.clr-soloReg:not(.untracked) {
+    border-color: rgba(56, 189, 248, 0.62);
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(14, 18, 36, 0.94));
+  }
+  .cnt-btn.clr-dupReg:not(.untracked) {
+    border-color: rgba(250, 204, 21, 0.62);
+    background: linear-gradient(145deg, rgba(250, 204, 21, 0.15), rgba(26, 20, 26, 0.94));
+  }
+  .cnt-btn.clr-cherry:not(.untracked) {
+    border-color: rgba(251, 113, 133, 0.62);
+    background: linear-gradient(145deg, rgba(251, 113, 133, 0.16), rgba(26, 14, 30, 0.94));
+  }
+
   .cnt-btn.untracked {
     border-style: dashed;
     border-color: rgba(148, 163, 184, 0.32);
@@ -701,6 +723,43 @@
   @keyframes hitFlash {
     0% { transform: scale(0.95); filter: brightness(1.45); }
     100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  /* ===== Full-Screen Button-Color Flash Overlay ===== */
+  .screen-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+    --flash-rgb: 34, 197, 94;
+    background:
+      radial-gradient(circle at 50% 55%, rgba(var(--flash-rgb), 0.36) 0%, rgba(var(--flash-rgb), 0.56) 70%, rgba(var(--flash-rgb), 0.78) 100%);
+    box-shadow: inset 0 0 42px 6px rgba(var(--flash-rgb), 0.95);
+  }
+  .screen-flash.sf-tap {
+    animation: screenFlashTap 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .screen-flash.sf-bonus {
+    animation: screenFlashBonus 0.40s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .screen-flash.sf-soft {
+    animation: screenFlashSoft 0.22s ease-out forwards;
+  }
+  @keyframes screenFlashTap {
+    0%   { opacity: 0.78; }
+    30%  { opacity: 0.56; }
+    100% { opacity: 0; }
+  }
+  @keyframes screenFlashBonus {
+    0%   { opacity: 0.94; }
+    35%  { opacity: 0.68; }
+    100% { opacity: 0; }
+  }
+  @keyframes screenFlashSoft {
+    0%   { opacity: 0.46; }
+    100% { opacity: 0; }
   }
 
   .float-delta {
@@ -1433,6 +1492,7 @@
 </style>
 </head>
 <body>
+<div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
 <div class="app">
   <div class="top-bar">
     <div class="brand">
@@ -1440,6 +1500,10 @@
       <span>JUGGLER PRO</span>
     </div>
     <div class="toggles">
+      <label class="haptic-wrap haptic-live" style="width:auto;">
+        <input type="checkbox" switch id="sw-flash">
+        <span class="pill-btn active" id="flashToggle">✨ 光ON</span>
+      </label>
       <label class="haptic-wrap haptic-live" style="width:auto;">
         <input type="checkbox" switch id="sw-sound">
         <span class="pill-btn active" id="soundToggle">🔊 音ON</span>
@@ -1601,7 +1665,7 @@
       <div id="card-soloBig" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-soloBig">
           <input type="checkbox" switch id="sw-soloBig">
-          <div class="cnt-btn untracked" id="btn-soloBig">
+          <div class="cnt-btn clr-soloBig untracked" id="btn-soloBig">
             <div class="cnt-top">
               <span class="cnt-label" id="label-soloBig">🔴 BIG (合算)</span>
               <span class="cnt-num" id="cnt-soloBig">-</span>
@@ -1615,7 +1679,7 @@
       <div id="card-dupBig" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-dupBig">
           <input type="checkbox" switch id="sw-dupBig">
-          <div class="cnt-btn untracked" id="btn-dupBig">
+          <div class="cnt-btn clr-dupBig untracked" id="btn-dupBig">
             <div class="cnt-top">
               <span class="cnt-label">🟣 重複BIG</span>
               <span class="cnt-num" id="cnt-dupBig">-</span>
@@ -1629,7 +1693,7 @@
       <div id="card-soloReg" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-soloReg">
           <input type="checkbox" switch id="sw-soloReg">
-          <div class="cnt-btn untracked" id="btn-soloReg">
+          <div class="cnt-btn clr-soloReg untracked" id="btn-soloReg">
             <div class="cnt-top">
               <span class="cnt-label" id="label-soloReg">🔵 REG (合算)</span>
               <span class="cnt-num" id="cnt-soloReg">-</span>
@@ -1643,7 +1707,7 @@
       <div id="card-dupReg" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-dupReg">
           <input type="checkbox" switch id="sw-dupReg">
-          <div class="cnt-btn untracked" id="btn-dupReg">
+          <div class="cnt-btn clr-dupReg untracked" id="btn-dupReg">
             <div class="cnt-top">
               <span class="cnt-label">🟡 重複REG</span>
               <span class="cnt-num" id="cnt-dupReg">-</span>
@@ -1659,7 +1723,7 @@
       <div id="card-cherry" style="position:relative;">
         <label class="haptic-wrap haptic-live" id="wrap-cherry">
           <input type="checkbox" switch id="sw-cherry">
-          <div class="cnt-btn cherry-btn untracked" id="btn-cherry">
+          <div class="cnt-btn cherry-btn clr-cherry untracked" id="btn-cherry">
             <div>
               <div class="cnt-label">🍒 チェリー</div>
               <div class="cnt-sub" id="rate-cherry">未計測（タップで0）</div>
@@ -2099,6 +2163,7 @@ const defaultState = () => ({
   minusMode: false,
   soundOn: true,
   hapticOn: true,
+  flashOn: true,
   games: 0,
   selfGames: 0,
   cumBig: 0,
@@ -2273,6 +2338,43 @@ function syncHapticInputs() {
       inp.removeAttribute("switch");
     }
   });
+}
+
+const BUTTON_FLASH_RGB = {
+  soloBig: "239, 68, 68",    // 赤（BIG / 単独BIG）
+  dupBig:  "217, 70, 239",   // 紫マゼンタ（重複BIG）
+  soloReg: "56, 189, 248",   // 青（REG / 単独REG）
+  dupReg:  "250, 204, 21",   // 黄（重複REG）
+  cherry:  "251, 113, 133"   // チェリーピンク（チェリー）
+};
+
+function hexToRgbStr(hex) {
+  const h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return "34, 197, 94";
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  if ([r, g, b].some(Number.isNaN)) return "34, 197, 94";
+  return `${r}, ${g}, ${b}`;
+}
+
+function getButtonFlashRgb(key) {
+  if (key === "grape") {
+    const m = MACHINES[state.machine];
+    return hexToRgbStr(m ? m.grapeColor : "#22c55e");
+  }
+  return BUTTON_FLASH_RGB[key] || "168, 85, 247";
+}
+
+function triggerScreenFlash(key, strength = "tap") {
+  if (state.flashOn === false) return;
+  const el = document.getElementById("screenFlash");
+  if (!el) return;
+  el.style.setProperty("--flash-rgb", getButtonFlashRgb(key));
+  el.classList.remove("sf-tap", "sf-bonus", "sf-soft");
+  void el.offsetWidth;
+  const cls = strength === "bonus" ? "sf-bonus" : (strength === "soft" ? "sf-soft" : "sf-tap");
+  el.classList.add(cls);
 }
 
 function showHitFeedback(btnId, cardId, deltaText, mode = "plus") {
@@ -2532,6 +2634,7 @@ function confirmBonusModal() {
 
     closeBonusModal();
     beep("bonus");
+    triggerScreenFlash(key, "bonus");
     showHitFeedback("btn-" + key, "card-" + key, `+1 (${hitG}G)`, "plus");
     saveState();
     renderAll();
@@ -2755,14 +2858,16 @@ function applyCounter(key, isBonus = false) {
       });
       state[key] = 0;
       beep("init");
+      triggerScreenFlash(key, "soft");
       showHitFeedback("btn-" + key, "card-" + key, "計測ON (0)", "init");
       saveState();
       renderAll();
       return;
     }
 
-    // BIG / REG の加算時は総ゲーム数確認ダイアログを開く
+    // BIG / REG の加算時はボタンカラーで光らせて総ゲーム数確認ダイアログを開く
     if (isBonus) {
+      triggerScreenFlash(key, "tap");
       openBonusAddModal(key);
       return;
     }
@@ -2785,6 +2890,7 @@ function applyCounter(key, isBonus = false) {
     state.currG += 1;
 
     beep("tap");
+    triggerScreenFlash(key, "tap");
     showHitFeedback("btn-" + key, "card-" + key, "+1", "plus");
     saveState();
     renderAll();
@@ -2806,6 +2912,7 @@ function applyCounter(key, isBonus = false) {
     });
     state[key] = null;
     beep("minus");
+    triggerScreenFlash(key, "soft");
     showHitFeedback("btn-" + key, "card-" + key, "未計測へ(-)", "minus");
     saveState();
     renderAll();
@@ -2832,6 +2939,7 @@ function applyCounter(key, isBonus = false) {
   if (cumRegDelta) state.cumReg = Math.max(0, (state.cumReg || 0) + cumRegDelta);
 
   beep("minus");
+  triggerScreenFlash(key, "soft");
   showHitFeedback("btn-" + key, "card-" + key, "-1", "minus");
   saveState();
   renderAll();
@@ -3475,6 +3583,11 @@ function renderAll() {
   document.getElementById("machineSelect").value = state.machine;
   document.getElementById("phaseSelect").value = state.phase;
 
+  const isFlashOn = state.flashOn !== false;
+  document.getElementById("flashToggle").textContent = isFlashOn ? "✨ 光ON" : "🌑 光OFF";
+  document.getElementById("flashToggle").classList.toggle("off", !isFlashOn);
+  document.getElementById("flashToggle").classList.toggle("active", isFlashOn);
+
   document.getElementById("soundToggle").textContent = state.soundOn ? "🔊 音ON" : "🔇 音OFF";
   document.getElementById("soundToggle").classList.toggle("off", !state.soundOn);
 
@@ -3672,6 +3785,13 @@ function wireSwitch(swId, fn) {
 }
 
 // Top toggles
+wireSwitch("sw-flash", () => {
+  state.flashOn = !(state.flashOn !== false);
+  if (state.flashOn) triggerScreenFlash("grape", "soft");
+  beep("tap");
+  saveState();
+  renderAll();
+});
 wireSwitch("sw-sound", () => {
   state.soundOn = !state.soundOn;
   saveState();
@@ -3735,6 +3855,7 @@ wireSwitch("sw-reset", () => {
     phase: state.phase,
     soundOn: state.soundOn,
     hapticOn: state.hapticOn,
+    flashOn: state.flashOn !== false,
     bonusSortDesc: state.bonusSortDesc
   };
   state = { ...defaultState(), ...keep };
