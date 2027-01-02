@@ -669,9 +669,35 @@
   }
 
   .cnt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-right: 18px; }
+  .cnt-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
   .cnt-label { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
   .cnt-num { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .cnt-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cnt-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .grape-name-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; }
+  .elapsed-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .elapsed-tag.grape-elapsed {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+  .elapsed-tag.fresh {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.20);
+    border-color: rgba(74, 222, 128, 0.55);
+  }
+  .elapsed-tag:empty { display: none; }
 
   .setting-dot {
     position: absolute;
@@ -1653,7 +1679,10 @@
               <circle cx="18" cy="28" r="4.2" fill="var(--grape)"/>
             </svg>
             <div>
-              <div class="grape-name">ぶどう</div>
+              <div class="grape-name-row">
+                <div class="grape-name">ぶどう</div>
+                <span class="elapsed-tag grape-elapsed" id="elapsed-grape"></span>
+              </div>
               <div class="grape-prob" id="grapeRate">未計測（タップで0）</div>
             </div>
           </div>
@@ -1672,7 +1701,7 @@
               <span class="cnt-label" id="label-soloBig">🔴 BIG (合算)</span>
               <span class="cnt-num" id="cnt-soloBig">-</span>
             </div>
-            <div class="cnt-sub" id="rate-soloBig">未計測（タップで0）</div>
+            <div class="cnt-bot"><div class="cnt-sub" id="rate-soloBig">未計測（タップで0）</div><span class="elapsed-tag" id="elapsed-soloBig"></span></div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-soloBig"></span>
@@ -1686,7 +1715,7 @@
               <span class="cnt-label">🟣 重複BIG</span>
               <span class="cnt-num" id="cnt-dupBig">-</span>
             </div>
-            <div class="cnt-sub" id="rate-dupBig">未計測（タップで0）</div>
+            <div class="cnt-bot"><div class="cnt-sub" id="rate-dupBig">未計測（タップで0）</div><span class="elapsed-tag" id="elapsed-dupBig"></span></div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-dupBig"></span>
@@ -1700,7 +1729,7 @@
               <span class="cnt-label" id="label-soloReg">🔵 REG (合算)</span>
               <span class="cnt-num" id="cnt-soloReg">-</span>
             </div>
-            <div class="cnt-sub" id="rate-soloReg">未計測（タップで0）</div>
+            <div class="cnt-bot"><div class="cnt-sub" id="rate-soloReg">未計測（タップで0）</div><span class="elapsed-tag" id="elapsed-soloReg"></span></div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-soloReg"></span>
@@ -1714,7 +1743,7 @@
               <span class="cnt-label">🟡 重複REG</span>
               <span class="cnt-num" id="cnt-dupReg">-</span>
             </div>
-            <div class="cnt-sub" id="rate-dupReg">未計測（タップで0）</div>
+            <div class="cnt-bot"><div class="cnt-sub" id="rate-dupReg">未計測（タップで0）</div><span class="elapsed-tag" id="elapsed-dupReg"></span></div>
           </div>
         </label>
         <span class="setting-dot dot-0" id="dot-dupReg"></span>
@@ -1726,8 +1755,11 @@
         <label class="haptic-wrap haptic-live" id="wrap-cherry">
           <input type="checkbox" switch id="sw-cherry">
           <div class="cnt-btn cherry-btn clr-cherry untracked" id="btn-cherry">
-            <div>
-              <div class="cnt-label">🍒 チェリー</div>
+            <div style="min-width:0; flex:1; padding-right:10px;">
+              <div class="cnt-label" style="display:flex; align-items:center; gap:7px;">
+                <span>🍒 チェリー</span>
+                <span class="elapsed-tag" id="elapsed-cherry"></span>
+              </div>
               <div class="cnt-sub" id="rate-cherry">未計測（タップで0）</div>
             </div>
             <div class="cnt-num" id="cnt-cherry">-</div>
@@ -2181,7 +2213,8 @@ const defaultState = () => ({
   investUnits: 0,
   history: [],
   bonusLogs: [],
-  bonusSortDesc: true
+  bonusSortDesc: true,
+  lastPressedAt: {}
 });
 
 let state = loadState();
@@ -2286,6 +2319,7 @@ function loadState() {
       const merged = { ...defaultState(), ...JSON.parse(raw) };
       if (!Array.isArray(merged.bonusLogs)) merged.bonusLogs = [];
       if (!Array.isArray(merged.history)) merged.history = [];
+      if (!merged.lastPressedAt || typeof merged.lastPressedAt !== "object") merged.lastPressedAt = {};
       return merged;
     }
     const prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
@@ -2394,6 +2428,39 @@ function showHitFeedback(btnId, cardId, deltaText, mode = "plus") {
     card.appendChild(fl);
     setTimeout(() => fl.remove(), 660);
   }
+}
+
+function formatElapsedSince(ts, nowMs) {
+  if (!ts || Number.isNaN(Number(ts))) return "";
+  const sec = Math.max(0, Math.floor((nowMs - Number(ts)) / 1000));
+  if (sec < 60) return `${sec}秒前`;
+  if (sec < 600) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}分${s}秒前`;
+  }
+  if (sec < 3600) return `${Math.floor(sec / 60)}分前`;
+  return `${Math.floor(sec / 3600)}時間前`;
+}
+
+function renderElapsedTimes() {
+  const map = (state && state.lastPressedAt && typeof state.lastPressedAt === "object")
+    ? state.lastPressedAt
+    : {};
+  const nowMs = Date.now();
+  COUNTER_KEYS.forEach(k => {
+    const el = document.getElementById("elapsed-" + k);
+    if (!el) return;
+    const ts = map[k];
+    if (!isTracked(state[k]) || !ts) {
+      el.textContent = "";
+      el.classList.remove("fresh");
+      return;
+    }
+    const sec = Math.max(0, Math.floor((nowMs - Number(ts)) / 1000));
+    el.textContent = formatElapsedSince(ts, nowMs);
+    el.classList.toggle("fresh", sec <= 5);
+  });
 }
 
 function pushHistory(entry) {
@@ -2592,6 +2659,7 @@ function confirmBonusModal() {
     const prevCumBig = state.cumBig || 0;
     const prevCumReg = state.cumReg || 0;
     const prevLastBonusG = state.lastBonusTotalG || 0;
+    const prevPressedAt = (state.lastPressedAt && state.lastPressedAt[key]) ? state.lastPressedAt[key] : null;
 
     const delta = newTotalG - curTotalG;
     const nextSelfG = Math.max(0, curSelfG + delta);
@@ -2610,7 +2678,8 @@ function confirmBonusModal() {
         currG: prevCurrG,
         cumBig: prevCumBig,
         cumReg: prevCumReg,
-        lastBonusTotalG: prevLastBonusG
+        lastBonusTotalG: prevLastBonusG,
+        lastPressedAt: prevPressedAt
       }
     });
 
@@ -2619,6 +2688,8 @@ function confirmBonusModal() {
     state.selfGames = nextSelfG;
     state.currG = 0;
     state.lastBonusTotalG = newTotalG;
+    if (!state.lastPressedAt || typeof state.lastPressedAt !== "object") state.lastPressedAt = {};
+    state.lastPressedAt[key] = Date.now();
     if (isBig) state.cumBig = prevCumBig + 1;
     else state.cumReg = prevCumReg + 1;
 
@@ -2875,6 +2946,8 @@ function applyCounter(key, isBonus = false) {
     }
 
     const nextVal = prevVal + 1;
+    if (!state.lastPressedAt || typeof state.lastPressedAt !== "object") state.lastPressedAt = {};
+    const prevPressedAt = state.lastPressedAt[key] || null;
     pushHistory({
       type: "counter",
       key,
@@ -2883,13 +2956,16 @@ function applyCounter(key, isBonus = false) {
       gameStep: 1,
       selfStep: 1,
       cumBigDelta: 0,
-      cumRegDelta: 0
+      cumRegDelta: 0,
+      hasPrevPressedAt: true,
+      prevPressedAt
     });
 
     state[key] = nextVal;
     state.games += 1;
     state.selfGames = (state.selfGames || 0) + 1;
     state.currG += 1;
+    state.lastPressedAt[key] = Date.now();
 
     beep("tap");
     triggerScreenFlash(key, "tap");
@@ -2902,6 +2978,8 @@ function applyCounter(key, isBonus = false) {
   if (prevVal === null) return;
 
   if (prevVal === 0) {
+    if (!state.lastPressedAt || typeof state.lastPressedAt !== "object") state.lastPressedAt = {};
+    const prevPressedAt = state.lastPressedAt[key] || null;
     pushHistory({
       type: "counter",
       key,
@@ -2910,9 +2988,12 @@ function applyCounter(key, isBonus = false) {
       gameStep: 0,
       selfStep: 0,
       cumBigDelta: 0,
-      cumRegDelta: 0
+      cumRegDelta: 0,
+      hasPrevPressedAt: true,
+      prevPressedAt
     });
     state[key] = null;
+    delete state.lastPressedAt[key];
     beep("minus");
     triggerScreenFlash(key, "soft");
     showHitFeedback("btn-" + key, "card-" + key, "未計測へ(-)", "minus");
@@ -2994,12 +3075,20 @@ function doUndo() {
     state.cumBig = last.prev.cumBig;
     state.cumReg = last.prev.cumReg;
     state.lastBonusTotalG = last.prev.lastBonusTotalG;
+    if (!state.lastPressedAt || typeof state.lastPressedAt !== "object") state.lastPressedAt = {};
+    if (last.prev.lastPressedAt) state.lastPressedAt[last.key] = last.prev.lastPressedAt;
+    else delete state.lastPressedAt[last.key];
     if (last.logId && Array.isArray(state.bonusLogs)) {
       const idx = state.bonusLogs.findIndex(x => x.id === last.logId);
       if (idx >= 0) state.bonusLogs.splice(idx, 1);
     }
   } else if (last.type === "counter") {
     state[last.key] = last.prevVal;
+    if (last.hasPrevPressedAt) {
+      if (!state.lastPressedAt || typeof state.lastPressedAt !== "object") state.lastPressedAt = {};
+      if (last.prevPressedAt) state.lastPressedAt[last.key] = last.prevPressedAt;
+      else delete state.lastPressedAt[last.key];
+    }
     if (last.gameStep) {
       state.games = Math.max(0, state.games - last.gameStep);
       state.currG = Math.max(0, state.currG - last.gameStep);
@@ -3737,6 +3826,7 @@ function renderAll() {
   document.getElementById("investMedals").textContent = medals.toLocaleString() + " 枚";
   document.getElementById("investCountLabel").textContent = state.investUnits + " カウント";
 
+  renderElapsedTimes();
   renderDirectPanel();
   renderHistoryTab(m);
   renderBayesTab(probs, bestSetting, hasData, trackedCount, selfG, m);
@@ -4043,6 +4133,7 @@ wireSwitch("sw-handoff", () => {
   state.cherry = null;
   state.history = [];
   state.bonusLogs = [];
+  state.lastPressedAt = {};
   directOpen = false;
   saveState();
   renderAll();
@@ -4401,6 +4492,10 @@ document.getElementById("fileInput").addEventListener("change", async (e) => {
 
 refreshApiBadge();
 renderAll();
+setInterval(renderElapsedTimes, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) renderElapsedTimes();
+});
 </script>
 </body>
 </html>
